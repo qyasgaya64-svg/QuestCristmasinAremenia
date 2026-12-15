@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ամանորյա վերագործարկում — QUIZ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+Armenian:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            armenian: ['"Noto Sans Armenian"', '"Montserrat"', 'sans-serif'],
+            display: ['"Montserrat"', '"Noto Sans Armenian"', 'sans-serif'],
+            script: ['"Marck Script"', '"Noto Sans Armenian"', 'cursive'],
+          },
+          colors: {
+            pine: {
+              950: '#07140e',
+              900: '#0b1c15',
+              800: '#153124',
+              700: '#1f4935',
+            },
+            cream: {
+              100: '#fffaf0',
+              200: '#f4edd9',
+              300: '#e6dcc0',
+            },
+            gold: {
+              300: '#f7d88b',
+              400: '#f2c56b',
+              500: '#dda844',
+            },
+            crimson: {
+              600: '#b92b27',
+              700: '#971f1b',
+              800: '#721512',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Armenian', 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 16%, #1d3f2f 0%, #0b1c15 58%, #06100b 100%);
+      color: #f4edd9;
+      overflow-x: hidden;
+    }
+
+    /* Festive evergreen / pine-green stage (#0b1c15 to #153124) */
+    .festive-stage {
+      background: radial-gradient(circle at 50% 34%, #1e4231 0%, #153124 58%, #0b1c15 100%);
+      box-shadow:
+        0 24px 65px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(242, 197, 107, 0.25);
+    }
+
+    /* Warm cream card surface (#f4edd9) */
+    .cream-surface {
+      background: linear-gradient(180deg, #fffdf7 0%, #f4edd9 100%);
+      color: #14261d;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    /* Point tiles on the 5x6 categories grid */
+    .point-tile {
+      background: linear-gradient(180deg, #fffdf7 0%, #f4edd9 100%);
+      color: #163023;
+      box-shadow:
+        0 4px 0 #b89856,
+        0 8px 16px rgba(0, 0, 0, 0.36);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .point-tile:hover:not(.is-used) {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #ffe9b0 0%, #f2c56b 100%);
+      color: #14241c;
+      box-shadow:
+        0 6px 0 #b88934,
+        0 12px 22px rgba(242, 197, 107, 0.25);
+    }
+
+    .point-tile:active:not(.is-used) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9d7f42;
+    }
+
+    .point-tile.is-used {
+      background: rgba(244, 237, 217, 0.15);
+      color: rgba(244, 237, 217, 0.52);
+      box-shadow: inset 0 0 0 1px rgba(244, 237, 217, 0.24);
+      text-decoration: line-through;
+    }
+
+    @keyframes bulbGlow {
+      0%, 100% {
+        opacity: 0.72;
+        filter: drop-shadow(0 0 4px rgba(242, 197, 107, 0.45));
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 12px rgba(242, 197, 107, 0.95));
+      }
+    }
+
+    .bulb-twinkle {
+      animation: bulbGlow 2.4s ease-in-out infinite;
+    }
+
+    .bulb-twinkle:nth-child(even) {
+      animation-delay: 1s;
+    }
+
+    @keyframes snowDrift {
+      0% {
+        transform: translateY(-24px) translateX(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(50vh) translateX(14px) rotate(180deg);
+      }
+      100% {
+        transform: translateY(112vh) translateX(-12px) rotate(360deg);
+      }
+    }
+
+    .flake-item {
+      position: absolute;
+      top: -24px;
+      pointer-events: none;
+      animation: snowDrift linear infinite;
+    }
+
+    @keyframes eqPulse {
+      0%, 100% {
+        transform: scaleY(0.35);
+      }
+      50% {
+        transform: scaleY(1.25);
+      }
+    }
+
+    .eq-bar {
+      animation: eqPulse 0.65s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+
+    @keyframes revealPop {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .reveal-anim {
+      animation: revealPop 0.22s ease-out;
+    }
+
+    /* Emoji-only rebus sticker cards connected by + or -> */
+    .rebus-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rebus-sticker-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      min-height: 74px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, #fffdf7 0%, #f4edd9 100%);
+      border: 2px solid rgba(242, 197, 107, 0.75);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .rebus-sticker-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(242, 197, 107, 0.9);
+    }
+
+    .rebus-sticker-emoji {
+      font-size: 36px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.16));
+    }
+
+    .rebus-connector {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      color: #f2c56b;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full">
+  <div id="app-root" class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-3.5">
+    <!-- Top bar: Region badge, Language switcher, Voice ON/OFF, + Team, Results, Reset Board -->
+    <header class="flex flex-wrap items-center justify-between gap-2.5">
+      <button
+        id="home-brand-btn"
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-pine-900/90 hover:bg-pine-800 border border-gold-400/40 text-gold-300 font-extrabold text-xs sm:text-sm tracking-wide transition cursor-pointer"
+      >
+        <span id="region-badge">🇦🇲 ՀԱՅԱՍՏԱՆ • ԱՄԱՆՈՐՅԱ ԽԱՂ</span>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-full bg-pine-950/90 p-1 border border-gold-400/40" role="group" aria-label="Language switcher">
+          <button type="button" data-lang="hy" class="lang-btn px-3 py-1 rounded-full text-xs font-black transition cursor-pointer">
+            ՀԱՅ
+          </button>
+          <button type="button" data-lang="ru" class="lang-btn px-3 py-1 rounded-full text-xs font-black transition cursor-pointer">
+            РУС
+          </button>
+          <button type="button" data-lang="en" class="lang-btn px-3 py-1 rounded-full text-xs font-black transition cursor-pointer">
+            ENG
+          </button>
+        </div>
+
+        <button
+          id="voice-toggle-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pine-900/90 hover:bg-pine-800 border border-gold-400/40 text-cream-200 font-bold text-xs transition cursor-pointer"
+        >
+          <span id="voice-icon">🗣️</span>
+          <span id="voice-toggle-label">Ձայնային</span>
+        </button>
+
+        <button
+          id="add-team-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-pine-900/90 hover:bg-pine-800 border border-gold-400/40 text-cream-200 font-bold text-xs transition cursor-pointer"
+        >
+          + Թիմ
+        </button>
+
+        <button
+          id="standings-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-gold-400/20 hover:bg-gold-400/35 border border-gold-400/60 text-gold-300 font-extrabold text-xs transition cursor-pointer"
+        >
+          🏆 Արդյունքներ
+        </button>
+
+        <button
+          id="shuffle-questions-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-emerald-900/85 hover:bg-emerald-800 border border-emerald-300/45 text-emerald-100 font-extrabold text-xs transition cursor-pointer"
+        >
+          🔀 Նոր հարցեր
+        </button>
+
+        <button
+          id="reset-board-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-full bg-pine-900/90 hover:bg-pine-800 border border-gold-400/40 text-cream-200 font-bold text-xs transition cursor-pointer"
+        >
+          Վերականգնել տախտակը
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking status / action banner -->
+    <div
+      id="status-banner"
+      class="hidden items-center justify-between gap-3 rounded-2xl px-4 py-2.5 bg-gold-400 text-pine-950 font-extrabold text-xs sm:text-sm shadow-lg"
+      role="status"
+    >
+      <div id="status-banner-text" class="flex flex-wrap items-center gap-2"></div>
+      <button
+        id="status-banner-close"
+        type="button"
+        class="px-2 py-0.5 rounded-lg bg-pine-950/15 hover:bg-pine-950/25 font-black cursor-pointer"
+        aria-label="Close notification"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Festive New Year stage -->
+    <main class="festive-stage relative w-full min-h-[500px] sm:min-h-[545px] rounded-3xl overflow-hidden flex flex-col">
+      <!-- Decorative backdrop: string lights, corner pine branches, falling snowflakes -->
+      <div id="decor-backdrop" class="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <svg viewBox="0 0 1000 80" preserveAspectRatio="none" class="w-full h-14 sm:h-16 relative z-10">
+          <path d="M0,10 Q125,48 250,16 T500,20 T750,14 T1000,12" fill="none" stroke="#18261f" stroke-width="3" />
+          <g class="bulb-twinkle" transform="translate(105, 27)">
+            <circle cx="0" cy="7" r="7" fill="#f2c56b" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(230, 20)">
+            <circle cx="0" cy="7" r="7" fill="#b92b27" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(365, 22)">
+            <circle cx="0" cy="7" r="7" fill="#f2c56b" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(500, 24)">
+            <circle cx="0" cy="7" r="7" fill="#f4edd9" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(635, 18)">
+            <circle cx="0" cy="7" r="7" fill="#f2c56b" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(770, 17)">
+            <circle cx="0" cy="7" r="7" fill="#b92b27" />
+          </g>
+          <g class="bulb-twinkle" transform="translate(900, 18)">
+            <circle cx="0" cy="7" r="7" fill="#f2c56b" />
+          </g>
+        </svg>
+
+        <!-- Corner pine branches -->
+        <svg viewBox="0 0 220 220" class="w-40 sm:w-60 h-40 sm:h-60 absolute -top-4 -left-4 opacity-45">
+          <path d="M0,0 C65,12 120,45 175,95 C120,76 75,65 35,72 C78,88 115,118 148,162 C98,132 56,115 18,118 C48,142 72,172 90,208 C48,176 20,145 0,115 Z" fill="#1a3d2d" />
+          <circle cx="112" cy="58" r="9" fill="#b92b27" />
+          <circle cx="74" cy="112" r="7" fill="#f2c56b" />
+        </svg>
+        <svg viewBox="0 0 220 220" class="w-40 sm:w-60 h-40 sm:h-60 absolute -top-4 -right-4 opacity-45 -scale-x-100">
+          <path d="M0,0 C65,12 120,45 175,95 C120,76 75,65 35,72 C78,88 115,118 148,162 C98,132 56,115 18,118 C48,142 72,172 90,208 C48,176 20,145 0,115 Z" fill="#1a3d2d" />
+          <circle cx="112" cy="58" r="9" fill="#b92b27" />
+          <circle cx="74" cy="112" r="7" fill="#f2c56b" />
+        </svg>
+        <svg viewBox="0 0 220 220" class="w-36 sm:w-52 h-36 sm:h-52 absolute -bottom-5 -left-4 opacity-40 rotate-12">
+          <path d="M10,210 C55,155 105,115 170,80 C125,115 95,150 75,195 C115,165 155,148 205,142 C155,168 118,192 92,215 Z" fill="#173628" />
+        </svg>
+        <svg viewBox="0 0 220 220" class="w-36 sm:w-52 h-36 sm:h-52 absolute -bottom-5 -right-4 opacity-40 -scale-x-100 rotate-12">
+          <path d="M10,210 C55,155 105,115 170,80 C125,115 95,150 75,195 C115,165 155,148 205,142 C155,168 118,192 92,215 Z" fill="#173628" />
+        </svg>
+      </div>
+
+      <!-- SCREEN 1: START -->
+      <section
+        id="start-screen"
+        class="relative z-10 flex-1 w-full flex flex-col items-center justify-center text-center px-4 sm:px-10 py-8"
+      >
+        <!-- Left illustration: Pine tree + Gift box -->
+        <svg viewBox="0 0 220 220" class="hidden sm:block w-36 md:w-48 h-auto absolute left-6 bottom-5 opacity-90 pointer-events-none drop-shadow-xl">
+          <polygon points="82,22 34,98 130,98" fill="#1f4d37" />
+          <polygon points="82,60 24,142 140,142" fill="#255b41" />
+          <polygon points="82,102 16,184 148,184" fill="#1b4430" />
+          <rect x="72" y="184" width="20" height="22" fill="#5b3722" />
+          <circle cx="70" cy="88" r="6" fill="#b92b27" />
+          <circle cx="96" cy="126" r="6" fill="#f2c56b" />
+          <circle cx="56" cy="158" r="6" fill="#f2c56b" />
+          <circle cx="108" cy="166" r="6" fill="#b92b27" />
+          <rect x="134" y="156" width="56" height="48" rx="6" fill="#b92b27" />
+          <rect x="158" y="156" width="8" height="48" fill="#f4edd9" />
+          <rect x="134" y="176" width="56" height="8" fill="#f4edd9" />
+          <path d="M162,156 C148,140 140,146 162,156 C184,146 176,140 162,156 Z" fill="#f4edd9" />
+        </svg>
+
+        <!-- Festive QUIZ badge with Santa hat -->
+        <div class="relative inline-block mb-2">
+          <svg viewBox="0 0 110 90" class="w-16 sm:w-20 h-auto absolute -top-7 -left-10 -rotate-12 drop-shadow-lg pointer-events-none">
+            <path d="M18,74 C24,24 66,12 96,46 C72,44 50,52 34,74 Z" fill="#b92b27" />
+            <rect x="14" y="68" width="64" height="14" rx="7" fill="#f4edd9" />
+            <circle cx="97" cy="48" r="10" fill="#f4edd9" />
+          </svg>
+          <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-crimson-600 to-crimson-800 border-2 border-cream-200 text-cream-200 font-display font-black text-xs sm:text-sm tracking-[0.16em] rotate-6 shadow-lg">
+            QUIZ
+          </span>
+        </div>
+
+        <!-- Cream title banner -->
+        <div class="cream-surface rounded-2xl px-6 sm:px-11 py-4 sm:py-6 max-w-xl w-full -rotate-1 mb-6">
+          <h1 id="hero-main-title" class="font-black text-2xl sm:text-4xl md:text-5xl text-pine-950 leading-tight">
+            Ամանորյա
+          </h1>
+          <div id="hero-sub-title" class="font-script text-2xl sm:text-4xl md:text-[42px] text-pine-800 leading-snug mt-0.5">
+            վերագործարկում
+          </div>
+        </div>
+
+        <!-- Big working ՍԿՍԵԼ (Start) button -->
+        <button
+          id="start-btn"
+          type="button"
+          class="cream-surface hover:bg-cream-100 active:translate-y-0.5 px-9 sm:px-11 py-3 sm:py-3.5 rounded-xl font-black text-base sm:text-lg tracking-[0.14em] text-pine-950 uppercase transition transform hover:-translate-y-0.5 cursor-pointer"
+        >
+          ՍԿՍԵԼ
+        </button>
+
+        <!-- Right illustration: Hot cocoa mug + Candles -->
+        <svg viewBox="0 0 220 210" class="hidden sm:block w-36 md:w-48 h-auto absolute right-6 bottom-5 opacity-90 pointer-events-none drop-shadow-xl">
+          <rect x="34" y="114" width="66" height="68" rx="10" fill="#b92b27" />
+          <path d="M100,128 C120,128 122,162 100,164" fill="none" stroke="#b92b27" stroke-width="8" />
+          <ellipse cx="67" cy="116" rx="33" ry="8" fill="#f4edd9" />
+          <circle cx="56" cy="113" r="6" fill="#f4edd9" />
+          <circle cx="74" cy="112" r="7" fill="#f4edd9" />
+          <rect x="132" y="118" width="18" height="64" rx="4" fill="#f4edd9" />
+          <rect x="158" y="98" width="18" height="84" rx="4" fill="#e6dcc0" />
+          <path d="M141,103 C136,110 146,115 141,118 C136,115 146,110 141,103 Z" fill="#f2c56b" />
+          <path d="M167,82 C161,90 172,95 167,98 C161,95 172,90 167,82 Z" fill="#f2c56b" />
+        </svg>
+      </section>
+
+      <!-- SCREEN 2: CATEGORIES BOARD (5x6 grid: 5, 10, 15, 20, 25, 30) -->
+      <section
+        id="board-screen"
+        class="hidden relative z-10 flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-8 py-6 gap-4"
+      >
+        <div class="cream-surface px-8 sm:px-10 py-2 rounded-xl">
+          <h2 id="board-heading" class="font-black text-base sm:text-xl md:text-2xl tracking-[0.12em] uppercase text-pine-950">
+            ԿԱՏԵԳՈՐԻԱՆԵՐ
+          </h2>
+        </div>
+
+        <div id="board-grid" class="w-full max-w-4xl grid grid-cols-[minmax(118px,1.35fr)_repeat(6,minmax(0,1fr))] gap-2 sm:gap-2.5 items-center"></div>
+
+        <p id="board-helper-text" class="text-[11px] sm:text-xs font-semibold text-cream-200/80 text-center max-w-2xl"></p>
+      </section>
+
+      <!-- SCREEN 3: CLUE SCREEN -->
+      <section
+        id="clue-screen"
+        class="hidden relative z-10 flex-1 w-full flex flex-col items-center justify-between px-4 sm:px-8 py-5 sm:py-6 gap-3"
+      >
+        <div class="text-center">
+          <div id="clue-title" class="font-black text-xl sm:text-3xl text-cream-200 drop-shadow"></div>
+          <div id="clue-category-subtitle" class="text-xs font-extrabold tracking-widest uppercase text-gold-400 mt-0.5"></div>
+        </div>
+
+        <div class="flex-1 w-full max-w-2xl flex flex-col items-center justify-center gap-3 my-1">
+          <!-- Countdown timer bar (20s / 30s / 45s + Start/Pause + Buzzer) -->
+          <div class="w-full rounded-2xl bg-pine-950/85 border border-gold-400/35 px-3.5 py-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-extrabold">
+              <div class="flex items-center gap-2">
+                <span id="timer-label" class="text-gold-300 uppercase tracking-wider">⏱ Ժամանակաչափ</span>
+                <span id="timer-seconds-display" class="font-display text-sm text-cream-200">30s</span>
+                <span id="bonus-badge" class="hidden px-2 py-0.5 rounded-full bg-crimson-600 text-cream-200 text-[10px] font-black tracking-wider">
+                  ✨ ԱՄԱՆՈՐՅԱ ԲՈՆՈՒՍ (x2)
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-seconds="20" class="timer-preset px-2 py-0.5 rounded-lg bg-pine-800 hover:bg-pine-700 text-cream-200 text-[11px] font-bold cursor-pointer">20s</button>
+                <button type="button" data-seconds="30" class="timer-preset px-2 py-0.5 rounded-lg bg-gold-400 text-pine-950 text-[11px] font-black cursor-pointer">30s</button>
+                <button type="button" data-seconds="45" class="timer-preset px-2 py-0.5 rounded-lg bg-pine-800 hover:bg-pine-700 text-cream-200 text-[11px] font-bold cursor-pointer">45s</button>
+                <button id="timer-toggle-btn" type="button" class="px-2.5 py-0.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-cream-200 text-[11px] font-black cursor-pointer">▶</button>
+                <button id="timer-buzzer-btn" type="button" class="px-2 py-0.5 rounded-lg bg-crimson-800 hover:bg-crimson-700 text-cream-200 text-[11px] font-black cursor-pointer" title="Buzzer">🔔</button>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-pine-900 overflow-hidden">
+              <div id="timer-progress-bar" class="h-full w-full bg-gradient-to-r from-emerald-400 via-gold-400 to-crimson-600 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Audio chime & Read Clue Aloud controls -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              id="play-music-btn"
+              type="button"
+              class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-pine-950/90 hover:bg-pine-900 border-2 border-gold-400/50 text-cream-200 font-extrabold text-xs sm:text-sm shadow-lg transition cursor-pointer"
+            >
+              <span class="text-lg">🔊</span>
+              <span id="play-music-label">Նվագարկել հնչյունը</span>
+              <span id="music-eq" class="hidden items-end gap-0.5 h-3.5" aria-hidden="true">
+                <span class="w-1 h-2 bg-gold-400 rounded-full eq-bar" style="animation-delay: 0s;"></span>
+                <span class="w-1 h-3.5 bg-gold-400 rounded-full eq-bar" style="animation-delay: 0.14s;"></span>
+                <span class="w-1 h-2.5 bg-gold-400 rounded-full eq-bar" style="animation-delay: 0.28s;"></span>
+              </span>
+            </button>
+
+            <button
+              id="speak-clue-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-900/75 hover:bg-emerald-800 border border-emerald-300/45 text-emerald-100 font-extrabold text-xs sm:text-sm shadow-lg transition cursor-pointer"
+            >
+              <span>🎙️</span>
+              <span id="speak-clue-label">Կարդալ հարցը բարձրաձայն</span>
+            </button>
+          </div>
+
+          <div id="audio-status-line" class="text-[11px] sm:text-xs font-semibold text-gold-300/90 min-h-[18px]"></div>
+
+          <!-- Clue prompt card (strictly spoiler-free) -->
+          <div class="w-full rounded-2xl bg-pine-950/85 border border-cream-200/25 px-4 sm:px-6 py-4 shadow-xl">
+            <div id="clue-rebus-badge" class="hidden rebus-chain"></div>
+            <p id="clue-prompt-text" class="text-sm sm:text-lg md:text-xl font-bold text-cream-200 leading-relaxed"></p>
+          </div>
+
+          <!-- Strictly hidden Answer box revealed ONLY when clicking Պատասխան -->
+          <div
+            id="clue-answer-box"
+            class="hidden reveal-anim w-full rounded-2xl bg-gradient-to-r from-cream-100 to-cream-200 text-pine-950 px-5 py-3.5 shadow-xl border-2 border-gold-400"
+          >
+            <div id="clue-answer-caption" class="text-[11px] font-black uppercase tracking-widest text-crimson-700 mb-0.5">
+              ՊԱՏԱՍԽԱՆ
+            </div>
+            <div id="clue-answer-value" class="text-base sm:text-2xl font-black text-pine-950"></div>
+          </div>
+
+          <button
+            id="clue-answer-btn"
+            type="button"
+            class="cream-surface hover:bg-cream-100 px-7 py-2.5 rounded-xl font-black text-sm text-pine-950 transition cursor-pointer"
+          >
+            Պատասխան
+          </button>
+        </div>
+
+        <!-- Bottom bar: Team +pts / -pts buttons and ← Կատեգորիաներ -->
+        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2 border-t border-cream-200/15">
+          <div id="clue-award-buttons" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
+          <div id="clue-penalty-buttons" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+          <button
+            id="return-categories-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-pine-950/90 hover:bg-pine-900 border border-gold-400/40 text-gold-300 font-extrabold text-xs sm:text-sm transition cursor-pointer"
+          >
+            ← Կատեգորիաներ
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom scoreboard with editable team names, -5 and +5 buttons, and live scores -->
+    <section id="scoreboard-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" aria-label="Teams scoreboard"></section>
+  </div>
+
+  <!-- Results / Standings Modal -->
+  <div
+    id="standings-modal"
+    class="hidden fixed inset-0 z-50 bg-pine-950/85 backdrop-blur-sm items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="standings-modal-title"
+  >
+    <div class="w-full max-w-lg rounded-3xl bg-pine-900 border-2 border-gold-400/60 p-6 shadow-2xl reveal-anim flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div id="standings-kicker" class="text-xs font-black uppercase tracking-widest text-gold-300">ԱՄԱՆՈՐՅԱ ՀԱՂԹՈՂ</div>
+          <h3 id="standings-modal-title" class="font-black text-xl sm:text-2xl text-cream-200">Եզրափակիչ Արդյունքներ</h3>
+        </div>
+        <button
+          id="standings-close-x"
+          type="button"
+          class="w-9 h-9 rounded-full bg-pine-950 hover:bg-pine-800 text-cream-200 font-black cursor-pointer"
+          aria-label="Close standings"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="standings-winner-banner" class="rounded-2xl bg-gradient-to-r from-gold-400/25 via-gold-400/15 to-emerald-800/25 border border-gold-400/50 px-4 py-3 text-center font-black text-sm sm:text-base text-gold-300"></div>
+
+      <div id="standings-list" class="flex flex-col gap-2"></div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button
+          id="standings-reset-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-crimson-700 hover:bg-crimson-600 text-cream-200 font-black text-xs sm:text-sm cursor-pointer"
+        >
+          Նոր ռաունդ
+        </button>
+        <button
+          id="standings-close-btn"
+          type="button"
+          class="cream-surface px-5 py-2 rounded-xl font-black text-xs sm:text-sm text-pine-950 cursor-pointer"
+        >
+          Փակել
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const POINT_TIERS = [5, 10, 15, 20, 25, 30];
+    const BONUS_TILE_KEYS = new Set(['0-20', '1-25', '2-15', '3-30', '4-25']);
+
+    const TRANSLATIONS = {
+      hy: {
+        regionBadge: '🇦🇲 ՀԱՅԱՍՏԱՆ • ԱՄԱՆՈՐՅԱ ԽԱՂ',
+        voiceToggle: 'Ձայնային',
+        addTeam: '+ Թիմ',
+        standingsBtn: '🏆 Արդյունքներ',
+        shuffleBtn: '🔀 Նոր հարցեր',
+        resetBoard: 'Վերականգնել տախտակը',
+        heroMain: 'Ամանորյա',
+        heroSub: 'վերագործարկում',
+        startBtn: 'ՍԿՍԵԼ',
+        boardHeading: 'ԿԱՏԵԳՈՐԻԱՆԵՐ',
+        boardHelper: 'Ընտրեք կատեգորիան և միավորը • ✨ նշանով վանդակները տալիս են x2 բոնուս • Սեղմեք օգտագործված վանդակի վրա՝ այն վերականգնելու կամ բացելու համար',
+        timerLabel: '⏱ Ժամանակաչափ',
+        bonusBadge: '✨ ԱՄԱՆՈՐՅԱ ԲՈՆՈՒՍ (x2)',
+        playChime: 'Նվագարկել հնչյունը',
+        stopChime: 'Դադարեցնել հնչյունը',
+        speakQuestion: 'Կարդալ հարցը բարձրաձայն',
+        speakingQuestion: 'Կարդում է...',
+        answerBtn: 'Պատասխան',
+        hideAnswerBtn: 'Թաքցնել պատասխանը',
+        answerCaption: 'ՊԱՏԱՍԽԱՆ',
+        returnCategories: '← Կատեգորիաներ',
+        chimePlayingStatus: (title) => `🔔 Հնչում է՝ «${title}»`,
+        chimeStoppedStatus: '⏹ Հնչյունը դադարեցված է',
+        buzzerStatus: '🔔 Ազդանշանը հնչեց',
+        timeUpStatus: '⏰ Ժամանակը սպառվեց։',
+        voiceUnavailableStatus: '⚠️ Այս դիտարկիչում ձայնային ընթերցումը հասանելի չէ',
+        awardedToast: (team, pts, isBonus) => `🎉 ${team} թիմին ավելացավ +${pts} միավոր${isBonus ? ' (x2 Բոնուս)' : ''}`,
+        penaltyToast: (team, pts) => `🔻 ${team} թիմից հանվեց -${pts} միավոր`,
+        reopenOrTogglePrompt: (cat, pts) => `↩️ «${cat} – ${pts}» վանդակն արդեն օգտագործվել է. վերականգնե՞լ այն, թե՞ բացել հարցը։`,
+        restoreTileAction: 'Վերականգնել վանդակը',
+        reopenTileAction: 'Բացել հարցը',
+        boardResetToast: '✨ Ամանորյա տախտակը վերագործարկվեց',
+        questionsShuffledToast: '🔀 Հարցերը թարմացվեցին նոր տարբերակներով',
+        maxTeamsToast: 'Առավելագույնը 6 թիմ կարելի է ավելացնել',
+        teamPrefix: 'Թիմ',
+        speechLang: 'hy-AM',
+        standingsKicker: 'ԱՄԱՆՈՐՅԱ ՀԱՂԹՈՂ',
+        standingsTitle: 'Եզրափակիչ Արդյունքներ',
+        standingsClose: 'Փակել',
+        standingsNewRound: 'Նոր ռաունդ',
+        winnerText: (name, score) => `🏆 Հաղթող՝ ${name} (${score} միավոր)`,
+        tieText: (names, score) => `🤝 Հավասար միավորներ (${score})՝ ${names}`,
+      },
+      ru: {
+        regionBadge: '🇦🇲 АРМЕНИЯ • НОВОГОДНЯЯ ИГРА',
+        voiceToggle: 'Озвучка',
+        addTeam: '+ Команда',
+        standingsBtn: '🏆 Итоги',
+        shuffleBtn: '🔀 Новые вопросы',
+        resetBoard: 'Сбросить доску',
+        heroMain: 'Новогодняя',
+        heroSub: 'перезагрузка',
+        startBtn: 'НАЧАТЬ',
+        boardHeading: 'КАТЕГОРИИ',
+        boardHelper: 'Выберите категорию и баллы • Клетки со ✨ дают бонус x2 • Нажмите на сыгранную клетку, чтобы вернуть или открыть её',
+        timerLabel: '⏱ Таймер',
+        bonusBadge: '✨ НОВОГОДНИЙ БОНУС (x2)',
+        playChime: 'Включить звук',
+        stopChime: 'Остановить звук',
+        speakQuestion: 'Прочитать вопрос вслух',
+        speakingQuestion: 'Читает...',
+        answerBtn: 'Ответ',
+        hideAnswerBtn: 'Скрыть ответ',
+        answerCaption: 'ОТВЕТ',
+        returnCategories: '← Категории',
+        chimePlayingStatus: (title) => `🔔 Играет сигнал: «${title}»`,
+        chimeStoppedStatus: '⏹ Звук остановлен',
+        buzzerStatus: '🔔 Звуковой сигнал',
+        timeUpStatus: '⏰ Время вышло!',
+        voiceUnavailableStatus: '⚠️ Озвучка недоступна в этом браузере',
+        awardedToast: (team, pts, isBonus) => `🎉 Команде «${team}» начислено +${pts} очков${isBonus ? ' (Бонус x2)' : ''}`,
+        penaltyToast: (team, pts) => `🔻 С команды «${team}» списано -${pts} очков`,
+        reopenOrTogglePrompt: (cat, pts) => `↩️ Клетка «${cat} – ${pts}» уже сыграна. Вернуть её или открыть вопрос?`,
+        restoreTileAction: 'Вернуть клетку',
+        reopenTileAction: 'Открыть вопрос',
+        boardResetToast: '✨ Новогоднее поле сброшено',
+        questionsShuffledToast: '🔀 Вопросы обновлены свежим набором',
+        maxTeamsToast: 'Максимум 6 команд',
+        teamPrefix: 'Команда',
+        speechLang: 'hy-AM',
+        standingsKicker: 'НОВОГОДНИЙ ПОБЕДИТЕЛЬ',
+        standingsTitle: 'Итоговая Таблица',
+        standingsClose: 'Закрыть',
+        standingsNewRound: 'Новый раунд',
+        winnerText: (name, score) => `🏆 Победитель: ${name} (${score} очков)`,
+        tieText: (names, score) => `🤝 Ничья (${score} очков): ${names}`,
+      },
+      en: {
+        regionBadge: '🇦🇲 ARMENIA • NEW YEAR EDITION',
+        voiceToggle: 'Voice',
+        addTeam: '+ Team',
+        standingsBtn: '🏆 Standings',
+        shuffleBtn: '🔀 Shuffle Questions',
+        resetBoard: 'Reset Board',
+        heroMain: 'New Year’s',
+        heroSub: 'reset party game',
+        startBtn: 'START',
+        boardHeading: 'CATEGORIES',
+        boardHelper: 'Pick a category and points • ✨ tiles grant x2 bonus • Click a used tile to restore it or reopen the clue',
+        timerLabel: '⏱ Timer',
+        bonusBadge: '✨ NEW YEAR BONUS (x2)',
+        playChime: 'Play Sound Chime',
+        stopChime: 'Stop Chime',
+        speakQuestion: 'Read Clue Aloud',
+        speakingQuestion: 'Reading...',
+        answerBtn: 'Answer',
+        hideAnswerBtn: 'Hide Answer',
+        answerCaption: 'ANSWER',
+        returnCategories: '← Categories',
+        chimePlayingStatus: (title) => `🔔 Playing chime: “${title}”`,
+        chimeStoppedStatus: '⏹ Sound stopped',
+        buzzerStatus: '🔔 Buzzer played',
+        timeUpStatus: '⏰ Time is up!',
+        voiceUnavailableStatus: '⚠️ Speech synthesis is unavailable in this browser',
+        awardedToast: (team, pts, isBonus) => `🎉 Awarded +${pts} pts to ${team}${isBonus ? ' (x2 Bonus)' : ''}`,
+        penaltyToast: (team, pts) => `🔻 Deducted -${pts} pts from ${team}`,
+        reopenOrTogglePrompt: (cat, pts) => `↩️ “${cat} – ${pts}” is already used. Restore tile or reopen clue?`,
+        restoreTileAction: 'Restore Tile',
+        reopenTileAction: 'Reopen Clue',
+        boardResetToast: '✨ New Year board reset',
+        questionsShuffledToast: '🔀 Questions rotated to a fresh set',
+        maxTeamsToast: 'Up to 6 teams supported',
+        teamPrefix: 'Team',
+        speechLang: 'hy-AM',
+        standingsKicker: 'NEW YEAR CHAMPION',
+        standingsTitle: 'Final Standings',
+        standingsClose: 'Close',
+        standingsNewRound: 'New Round',
+        winnerText: (name, score) => `🏆 Winner: ${name} (${score} pts)`,
+        tieText: (names, score) => `🤝 Tied at ${score} pts: ${names}`,
+      },
+    };
+
+    // Rich multi-question bank per tier so every start or shuffle rotates fresh prompts & answers
+    const CATEGORIES = [
+      {
+        id: 'meloman',
+        name: { hy: 'ՄԵԼՈՄԱՆ', ru: 'МЕЛОМАН', en: 'MUSIC BUFF' },
+        short: { hy: 'Մելոման', ru: 'Меломан', en: 'Music Buff' },
+        trackTitle: { hy: 'Մելոմանի Մեղեդի', ru: 'Мелодия Меломана', en: 'Music Buff Melody' },
+        notes: [
+          [523.25, 0.24], [659.25, 0.24], [783.99, 0.3], [1046.5, 0.42],
+        ],
+        questionBank: {
+          5: [
+            {
+              prompt: {
+                hy: 'Այս հայկական մանկական ամանորյա երգում փոքրիկները կրկնակի կանչում են սպիտակամորուս հյուրին՝ խնդրելով մոտենալ եղևնուն։ Ո՞ր երգն է։',
+                ru: 'В этой детской новогодней песенке ребята дважды зовут бородатого зимнего гостя к ёлке. Как она называется?',
+                en: 'In this classic children’s holiday song, kids call out twice for the snowy-bearded guest to visit the tree. What song is it?',
+              },
+              answer: {
+                hy: '«Արի, արի, Ձմեռ պապ»',
+                ru: '«Ари, ари, Дзмер пап»',
+                en: '“Ari, Ari, Dzmer Pap”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Երևանի փողոցներում ու բակերում ձմռան գալուստը հաճախ ուղեկցվում է այս կախարդական երևույթի մասին երգերով։ Ի՞նչն է թափվում երկնքից։',
+                ru: 'Зимние песни на улицах и во дворах часто воспевают это пушистое чудо с неба. Что падает зимой?',
+                en: 'Winter songs in courtyards and streets often celebrate this white wonder falling from the sky. What is it?',
+              },
+              answer: {
+                hy: 'Ձյունը / Ձյան փաթիլները',
+                ru: 'Снег / Снежинки',
+                en: 'Snow / Snowflakes',
+              },
+            },
+          ],
+          10: [
+            {
+              prompt: {
+                hy: 'Արամ Խաչատրյանի ո՞ր թատերական երաժշտության հանդիսավոր «Վալսը» հաճախ է հնչում ձմեռային ու տոնական համերգներին։',
+                ru: 'Знаменитый «Вальс» из какой театральной музыки Арама Хачатуряна часто звучит на зимних концертах?',
+                en: 'The celebrated “Waltz” from which Aram Khachaturian stage score often appears on winter concert programs?',
+              },
+              answer: {
+                hy: '«Դիմակահանդես» («Մասկարադ»)',
+                ru: '«Маскарад»',
+                en: '“Masquerade”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Արամ Խաչատրյանի ո՞ր հանրահայտ բալետի «Սուսերով պարը» հայտնի է իր արագ ու կրակոտ ռիթմով։',
+                ru: '«Танец с саблями» из какого всемирно известного балета Арама Хачатуряна славится стремительным ритмом?',
+                en: 'The “Saber Dance” from which world-famous Aram Khachaturian ballet is famous for its driving rhythm?',
+              },
+              answer: {
+                hy: '«Գայանե» բալետից',
+                ru: 'Из балета «Гаянэ»',
+                en: 'From the ballet “Gayane”',
+              },
+            },
+          ],
+          15: [
+            {
+              prompt: {
+                hy: 'Այս հայկական փողային գործիքը տաշում են ծիրանենու փայտից և այն հայտնի է իր թավշյա, հուզիչ տեմբրով։ Ո՞ր գործիքն է։',
+                ru: 'Этот армянский духовой инструмент вырезают из абрикосового дерева и ценят за мягкий тембр. Что это за инструмент?',
+                en: 'This Armenian woodwind is carved from apricot wood and prized for its warm, expressive tone. Which instrument is it?',
+              },
+              answer: {
+                hy: 'Դուդուկը',
+                ru: 'Дудук',
+                en: 'The Duduk',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Հայկական տոնական ու ժողովրդական անսամբլներում ո՞ր երկկողմանի հարվածային գործիքն է ապահովում պարային զարկը։',
+                ru: 'Какой двухсторонний ударный инструмент задаёт ритм в армянских народных и праздничных ансамблях?',
+                en: 'Which double-headed percussion instrument drives the rhythm in Armenian folk and celebratory ensembles?',
+              },
+              answer: {
+                hy: 'Դհոլը',
+                ru: 'Дхол',
+                en: 'The Dhol',
+              },
+            },
+          ],
+          20: [
+            {
+              prompt: {
+                hy: 'Երևանի և տոնական երեկոների այս խորհրդանշական երգի խոսքերի հեղինակը ո՞ր հայ բանաստեղծն է։',
+                ru: 'Какой армянский поэт написал слова к знаменитой песне о столице Армении, звучащей на праздниках?',
+                en: 'Which Armenian poet wrote the lyrics to the famous song celebrating Armenia’s capital at festive gatherings?',
+              },
+              answer: {
+                hy: 'Պարույր Սևակը («Երևան-Էրեբունի»)',
+                ru: 'Паруйр Севак («Ереван — Эребуни»)',
+                en: 'Paruyr Sevak (“Yerevan-Erebuni”)',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Առնո Բաբաջանյանի ո՞ր հայտնի երգն է գովերգում սիրելի քաղաքն ու նրա ջերմ երեկոները։',
+                ru: 'Какая известная песня Арно Бабаджаняна воспевает любимый город и его тёплые вечера?',
+                en: 'Which famous song by Arno Babadjanian celebrates the beloved city and its warm evenings?',
+              },
+              answer: {
+                hy: '«Իմ Երևան» («Երևանի սիրուն աղջիկ» / «Կամուրջներ»)',
+                ru: '«Мой Ереван»',
+                en: '“Im Yerevan” (“My Yerevan”)',
+              },
+            },
+          ],
+          25: [
+            {
+              prompt: {
+                hy: 'Հայկական տոնական հավաքույթներին ո՞ր ավանդական պարային ռիթմն է հաճախ միավորում հյուրերին շրջանում՝ փոփոխվող թափով։',
+                ru: 'Какой старинный армянский танец объединяет гостей в кругу с нарастающим темпом на праздниках?',
+                en: 'Which traditional Armenian circle dance brings guests together with building momentum at celebrations?',
+              },
+              answer: {
+                hy: 'Քոչարին',
+                ru: 'Кочари',
+                en: 'Kochari',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Հայկական երաժշտական մշակույթում ո՞ր մեծանուն կոմպոզիտորն ու երաժշտագետն է հավաքել և մշակել հազարավոր ժողովրդական երգեր ու մեղեդիներ։',
+                ru: 'Какой великий армянский композитор и музыковед собрал и обработал тысячи народных песен и мелодий?',
+                en: 'Which landmark Armenian composer and ethnomusicologist collected and arranged thousands of folk songs and melodies?',
+              },
+              answer: {
+                hy: 'Կոմիտաս վարդապետը',
+                ru: 'Комитас',
+                en: 'Komitas Vardapet',
+              },
+            },
+          ],
+          30: [
+            {
+              prompt: {
+                hy: 'Երաժշտական 4/4 չափով երգում յուրաքանչյուր քառորդ նոտան հավասար է մեկ զարկի։ Քանի՞ զարկ կլինի երեք ամբողջական տակտում։',
+                ru: 'В размере 4/4 каждая четвертная нота — один удар. Сколько ударов прозвучит в трёх полных тактах?',
+                en: 'In 4/4 time, each quarter note is one beat. How many beats are in three full measures?',
+              },
+              answer: {
+                hy: '12 զարկ',
+                ru: '12 ударов',
+                en: '12 beats',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Երաժշտական գամմայում կա յոթ հիմնական աստիճան, իսկ ութերորդը կրկնում է առաջինը մեկ օկտավա բարձր։ Ի՞նչ է կոչվում այդ ութնյակ միջակայքը։',
+                ru: 'В гамме семь основных ступеней, а восьмая повторяет первую на ступень выше. Как называется этот интервал из восьми ступеней?',
+                en: 'A musical scale has seven core steps, and the eighth repeats the first at a higher pitch. What is this eight-note span called?',
+              },
+              answer: {
+                hy: 'Օկտավա',
+                ru: 'Октава',
+                en: 'An octave',
+              },
+            },
+          ],
+        },
+      },
+      {
+        id: 'meme',
+        name: { hy: 'ՏԱՐՎԱ ՄԵՄ', ru: 'МЕМ ГОДА', en: 'MEME OF THE YEAR' },
+        short: { hy: 'Տարվա մեմ', ru: 'Мем года', en: 'Meme of the Year' },
+        trackTitle: { hy: 'Մեմի Հնչյունային Ռիթմ', ru: 'Ритм Мема', en: 'Meme Cue Rhythm' },
+        notes: [
+          [392.0, 0.22], [523.25, 0.22], [493.88, 0.22], [523.25, 0.38],
+        ],
+        questionBank: {
+          5: [
+            {
+              prompt: {
+                hy: 'Մեմերում հաճախ օգտագործվում են բակային ջերմ հիշողությունների ու տանգոյի կադրեր՝ կարոտի ու ընտանեկան ջերմության մասին։ Ո՞ր հայկական ֆիլմից է սա։',
+                ru: 'В мемах о тёплых воспоминаниях и танго часто берут кадры из этой культовой армянской картины. Что это за фильм?',
+                en: 'Memes about warm memories and classic tango often draw from this beloved Armenian film. Which movie is it?',
+              },
+              answer: {
+                hy: '«Մեր մանկության տանգոն»',
+                ru: '«Танго нашего детства»',
+                en: '“Tango of Our Childhood”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Առօրյա բակային կյանքի ու հարևանների ջերմ կատակների մեմերում հաճախ հանդիպող այս կինոպատմությունը ո՞ր ֆիլմից է։',
+                ru: 'Кадры дворовой жизни и весёлых соседских шуток для мемов часто берут из этого фильма. Какой это фильм?',
+                en: 'Memes about courtyard banter and lively neighborhood jokes often use scenes from this movie. Which film is it?',
+              },
+              answer: {
+                hy: '«Մեր բակը»',
+                ru: '«Наш двор»',
+                en: '“Our Yard”',
+              },
+            },
+          ],
+          10: [
+            {
+              prompt: {
+                hy: 'Մեմերում հաճախ կիսվում են հարևանների, բակային եռուզեռի ու տոնական նախապատրաստությունների կադրերով այս հայտնի կատակերգությունից։ Ո՞ր ֆիլմից է։',
+                ru: 'Кадры дворовой суеты и весёлых перепалок для мемов о праздниках и соседях берут из этой комедии. Какой фильм?',
+                en: 'Memes about lively courtyard energy and neighbor banter use scenes from this popular comedy. Which film is it?',
+              },
+              answer: {
+                hy: '«Մեր բակը»',
+                ru: '«Наш двор»',
+                en: '“Our Yard”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Բակային խաղերի, ընկերության և հին երևանյան տրամադրության մեմերում հայտնի այս դասական ֆիլմը ո՞րն է։',
+                ru: 'Кадры дворовых игр, дружбы и старого ереванского настроения для мемов взяты из какого классического фильма?',
+                en: 'Memes about courtyard games, friendship, and classic Yerevan spirit feature scenes from which film?',
+              },
+              answer: {
+                hy: '«Մեր մանկության տանգոն»',
+                ru: '«Танго нашего детства»',
+                en: '“Tango of Our Childhood”',
+              },
+            },
+          ],
+          15: [
+            {
+              prompt: {
+                hy: 'Առօրյա ընտանեկան երկխոսությունների ու կենցաղային սրամիտ իրավիճակների մեմերի այս տեսարանները ո՞ր հայկական հեռուստաշոուից են։',
+                ru: 'Узнаваемые мемы с бытовыми скетчами и смешными семейными диалогами взяты из этого телешоу. Из какого?',
+                en: 'Relatable memes with everyday sketches and witty family banter come from this Armenian TV show. Which show is it?',
+              },
+              answer: {
+                hy: '«Կարգին հաղորդում»',
+                ru: '«Каргин ахордум»',
+                en: '“Kargin Haghordum”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Կենցաղային խճճված իրավիճակների ու ուրախ կատակերգական կերպարների մեմերում հաճախ օգտագործվող այս սիրված նախագիծը ո՞րն է։',
+                ru: 'Комедийные скетчи о бытовых курьёзах для мемов часто берут из этого популярного шоу. О каком проекте речь?',
+                en: 'Comedy skits about everyday mix-ups used in memes often come from this popular show. Which project is it?',
+              },
+              answer: {
+                hy: '«Կարգին հաղորդում»',
+                ru: '«Каргин ахордум»',
+                en: '“Kargin Haghordum”',
+              },
+            },
+          ],
+          20: [
+            {
+              prompt: {
+                hy: 'Հյուսիսից ժամանած հյուրի ու հայկական ջերմ հյուրընկալության հակադրության մեմերի տեսարանները ո՞ր հայկական կինոկատակերգությունից են։',
+                ru: 'Сцены для мемов о гостье с севера и радушном приёме взяты из этой классической комедии. Какой фильм?',
+                en: 'Memes contrasting a visitor from the north with lively hospitality use scenes from this classic comedy. Which film?',
+              },
+              answer: {
+                hy: '«Հարսնացուն հյուսիսից»',
+                ru: '«Невеста с севера»',
+                en: '“Bride from the North”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Մշակութային տարբերությունների ու ջերմ ընտանեկան ընդունելության մեմերի հայտնի այս կինոպատմությունը ո՞րն է։',
+                ru: 'Сюжет о культурных контрастах и тёплом приёме в мемах связан с какой известной кинокомедией?',
+                en: 'Memes about cultural contrasts and warm family welcome come from which well-known comedy film?',
+              },
+              answer: {
+                hy: '«Հարսնացուն հյուսիսից»',
+                ru: '«Невеста с севера»',
+                en: '“Bride from the North”',
+              },
+            },
+          ],
+          25: [
+            {
+              prompt: {
+                hy: 'Սրամիտ հնարքների ու ելք գտնելու մեմերի այս կադրերը հիշեցնում են հնարամիտ հերոսների արկածները։ Ո՞ր հայկական ֆիլմից են։',
+                ru: 'Кадры со смекалистыми героями для мемов про хитрые ходы взяты из этого известного фильма. Из какого?',
+                en: 'Memes about clever workarounds and sharp thinking feature scenes from this well-known Armenian film. Which one?',
+              },
+              answer: {
+                hy: '«Ոսկե ցլիկ»',
+                ru: '«Золотой бычок»',
+                en: '“Golden Calf”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Հնարամիտ ճանապարհներ գտնելու ու երգիծական դրվագների մեմերում հանդիպող այս հայկական ֆիլմը ո՞րն է։',
+                ru: 'Сатирические эпизоды о находчивых героях для мемов взяты из какого армянского фильма?',
+                en: 'Satirical scenes about resourceful characters used in memes come from which Armenian film?',
+              },
+              answer: {
+                hy: '«Ոսկե ցլիկ»',
+                ru: '«Золотой бычок»',
+                en: '“Golden Calf”',
+              },
+            },
+          ],
+          30: [
+            {
+              prompt: {
+                hy: 'Չորս ընկերների ճանապարհորդության և ճանապարհային կատակների մեմերի դասական տեսարանները ո՞ր հայկական ֆիլմից են։',
+                ru: 'Сцены для мемов о поездке четырёх друзей и дорожных приключениях взяты из этого фильма. Какого?',
+                en: 'Memes about four friends on the road and travel jokes come from this classic Armenian film. Which movie is it?',
+              },
+              answer: {
+                hy: '«Տղամարդիկ»',
+                ru: '«Мужчины»',
+                en: '“Men”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Ընկերական ճանապարհորդության, ջերմ հումորի ու ճանապարհային իրավիճակների մեմերում հաճախ հիշվող այս դասական ֆիլմը ո՞րն է։',
+                ru: 'Дружеское путешествие и тёплый юмор в мемах отсылают к какому знаменитому фильму?',
+                en: 'Memes about a road trip with friends and warm humor point to which famous film?',
+              },
+              answer: {
+                hy: '«Տղամարդիկ»',
+                ru: '«Мужчины»',
+                en: '“Men”',
+              },
+            },
+          ],
+        },
+      },
+      {
+        id: 'rebus',
+        name: { hy: 'ԱՄԱՆՈՐՅԱ ՌԵԲՈՒՍ', ru: 'ЁЛКА РЕБУСОВ', en: 'HOLIDAY REBUS' },
+        short: { hy: 'Ամանորյա ռեբուս', ru: 'Ёлка ребусов', en: 'Holiday Rebus' },
+        trackTitle: { hy: 'Ռեբուսի Մեղեդի', ru: 'Мелодия Ребуса', en: 'Rebus Chime' },
+        notes: [
+          [440.0, 0.24], [554.37, 0.24], [659.25, 0.24], [880.0, 0.42],
+        ],
+        questionBank: {
+          5: [
+            {
+              prompt: {
+                hy: 'Միացրե՛ք ձմեռային էմոջիները և գուշակե՛ք բակի սպիտակ հյուրին։',
+                ru: 'Соедините зимние эмодзи и назовите белого гостя во дворе.',
+                en: 'Combine the winter emojis to name this snowy yard figure.',
+              },
+              rebusCards: [
+                { emoji: '❄️', connector: '+' },
+                { emoji: '🧍', connector: '' },
+              ],
+              answer: { hy: 'Ձնեմարդ', ru: 'Снеговик', en: 'Snowman' },
+            },
+            {
+              prompt: {
+                hy: 'Հետևե՛ք էմոջիների շղթային և գուշակե՛ք ձմեռային խաղալիքը։',
+                ru: 'Следуйте цепочке эмодзи и назовите зимнюю игрушку.',
+                en: 'Follow the emoji chain to name the winter toy.',
+              },
+              rebusCards: [
+                { emoji: '⛄', connector: '→' },
+                { emoji: '🥕', connector: '' },
+              ],
+              answer: { hy: 'Ձնեմարդ', ru: 'Снеговик', en: 'Snowman' },
+            },
+          ],
+          10: [
+            {
+              prompt: {
+                hy: 'Հետևե՛ք էմոջիների շղթային և գուշակե՛ք տոնական լույսերով խորհրդանիշը։',
+                ru: 'Следуйте цепочке эмодзи и угадайте праздничный символ в огнях.',
+                en: 'Follow the emoji chain to name the lit holiday centerpiece.',
+              },
+              rebusCards: [
+                { emoji: '🎉', connector: '→' },
+                { emoji: '🌲', connector: '' },
+              ],
+              answer: { hy: 'Տոնածառ', ru: 'Ёлка', en: 'Pine tree' },
+            },
+            {
+              prompt: {
+                hy: 'Միացրե՛ք էմոջիները և անվանե՛ք տոնական զարդարված ծառը։',
+                ru: 'Соедините эмодзи и назовите украшенное праздничное дерево.',
+                en: 'Combine the emojis to name the decorated festive tree.',
+              },
+              rebusCards: [
+                { emoji: '🎄', connector: '+' },
+                { emoji: '⭐', connector: '' },
+              ],
+              answer: { hy: 'Տոնածառ', ru: 'Ёлка', en: 'Pine tree' },
+            },
+          ],
+          15: [
+            {
+              prompt: {
+                hy: 'Միացրե՛ք ձմեռային էմոջիները՝ գուշակելու նվերներ բերող կերպարին։',
+                ru: 'Соедините зимние эмодзи, чтобы назвать дарителя подарков.',
+                en: 'Pair the winter emojis to guess the holiday gift-bringer.',
+              },
+              rebusCards: [
+                { emoji: '🌨️', connector: '+' },
+                { emoji: '🎅', connector: '' },
+              ],
+              answer: { hy: 'Ձմեռ պապ', ru: 'Дед Мороз', en: 'Father Frost' },
+            },
+            {
+              prompt: {
+                hy: 'Հետևե՛ք էմոջիների շղթային՝ գտնելու տոնական պարկով հյուրին։',
+                ru: 'Следуйте цепочке эмодзи, чтобы назвать гостя с праздничным мешком.',
+                en: 'Follow the emoji chain to guess the guest with a holiday sack.',
+              },
+              rebusCards: [
+                { emoji: '🎁', connector: '→' },
+                { emoji: '🤶', connector: '' },
+              ],
+              answer: { hy: 'Ձմեռ պապ', ru: 'Дед Мороз', en: 'Father Frost' },
+            },
+          ],
+          20: [
+            {
+              prompt: {
+                hy: 'Միավորե՛ք էմոջիները՝ գտնելու ամանորյա սեղանի քաղցր բույրը։',
+                ru: 'Соедините эмодзи, чтобы назвать ароматный зимний цитрус.',
+                en: 'Link the emojis to name the fragrant winter citrus.',
+              },
+              rebusCards: [
+                { emoji: '🧡', connector: '+' },
+                { emoji: '🍊', connector: '' },
+              ],
+              answer: { hy: 'Մանդարին', ru: 'Мандарин', en: 'Tangerine' },
+            },
+            {
+              prompt: {
+                hy: 'Միացրե՛ք տոնական էմոջիները՝ գուշակելու ձմեռային հյուրասիրությունը։',
+                ru: 'Соедините праздничные эмодзи, чтобы назвать зимнее угощение.',
+                en: 'Pair the festive emojis to guess the winter treat.',
+              },
+              rebusCards: [
+                { emoji: '❄️', connector: '+' },
+                { emoji: '🍊', connector: '' },
+              ],
+              answer: { hy: 'Մանդարին', ru: 'Мандарин', en: 'Tangerine' },
+            },
+          ],
+          25: [
+            {
+              prompt: {
+                hy: 'Հավաքե՛ք կեսգիշերային էմոջիների շղթան՝ անվանելու տոնական լուսային ցուցադրությունը։',
+                ru: 'Соберите цепочку полночных эмодзи и назовите праздничное свечение в небе.',
+                en: 'Follow the midnight emoji chain to name the festive light display.',
+              },
+              rebusCards: [
+                { emoji: '🔥', connector: '→' },
+                { emoji: '✨', connector: '+' },
+                { emoji: '🎇', connector: '' },
+              ],
+              answer: { hy: 'Հրավառություն', ru: 'Салют', en: 'Fireworks' },
+            },
+            {
+              prompt: {
+                hy: 'Միացրե՛ք գիշերային էմոջիները՝ գուշակելու տոնական լույսերը երկնքում։',
+                ru: 'Соедините ночные эмодзи, чтобы угадать праздничные огни в небе.',
+                en: 'Combine the night emojis to guess the festive sky lights.',
+              },
+              rebusCards: [
+                { emoji: '🕛', connector: '→' },
+                { emoji: '🎆', connector: '' },
+              ],
+              answer: { hy: 'Հրավառություն', ru: 'Салют', en: 'Fireworks' },
+            },
+          ],
+          30: [
+            {
+              prompt: {
+                hy: 'Միացրե՛ք էմոջիները՝ գուշակելու հայկական ամանորյա ավանդական հացը։',
+                ru: 'Соедините эмодзи, чтобы назвать традиционный армянский хлеб.',
+                en: 'Combine the emojis to name the traditional Armenian New Year bread.',
+              },
+              rebusCards: [
+                { emoji: '📅', connector: '+' },
+                { emoji: '🍞', connector: '' },
+              ],
+              answer: { hy: 'Տարեհաց', ru: 'Тарехац', en: 'Tarehats' },
+            },
+            {
+              prompt: {
+                hy: 'Հետևե՛ք էմոջիների շղթային՝ գուշակելու տոնական խմորեղենային խորհրդանիշը։',
+                ru: 'Следуйте цепочке эмодзи, чтобы угадать праздничный выпечной символ.',
+                en: 'Follow the emoji chain to guess the festive baked symbol.',
+              },
+              rebusCards: [
+                { emoji: '🌾', connector: '→' },
+                { emoji: '🥖', connector: '' },
+              ],
+              answer: { hy: 'Տարեհաց', ru: 'Тарехац', en: 'Tarehats' },
+            },
+          ],
+        },
+      },
+      {
+        id: 'frames',
+        name: { hy: 'ԿԱԴՐ ԿԱԴՐԻ ՀԵՏԵՎԻՑ', ru: 'КАДР ЗА КАДРОМ', en: 'FRAME BY FRAME' },
+        short: { hy: 'Կադր կադրի հետևից', ru: 'Кадр за кадром', en: 'Frame by Frame' },
+        trackTitle: { hy: 'Կադրերի Ազդանշան', ru: 'Сигнал Кадров', en: 'Frame Cue Chime' },
+        notes: [
+          [587.33, 0.24], [493.88, 0.24], [392.0, 0.28], [587.33, 0.4],
+        ],
+        questionBank: {
+          5: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Ձյունածածկ բակ և մանկական սպասում։ Կադր 2. Կարմիր վերարկու և սպիտակ մորուք։ Ո՞վ է գալիս։',
+                ru: 'Кадр 1: двор в снегу и ожидание чуда. Кадр 2: красная шуба и белая борода. Кто это?',
+                en: 'Frame 1: snowy yard and holiday anticipation. Frame 2: red coat and white beard. Who is it?',
+              },
+              answer: { hy: 'Ձմեռ պապը', ru: 'Дед Мороз', en: 'Father Frost' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Սահնակի զանգակների ձայն ձյունապատ ճանապարհին։ Կադր 2. Նվերների պարկ։ Ո՞վ է ուղևորվում։',
+                ru: 'Кадр 1: звон колокольчиков на снежной дороге. Кадр 2: мешок с подарками. Кто едет?',
+                en: 'Frame 1: sleigh bells along a snowy road. Frame 2: a sack of gifts. Who is traveling?',
+              },
+              answer: { hy: 'Ձմեռ պապը', ru: 'Дед Мороз', en: 'Father Frost' },
+            },
+          ],
+          10: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Փայլուն թուղթ և ժապավեն։ Կադր 2. Ժպիտ տուփը բացելիս։ Ի՞նչ է սա։',
+                ru: 'Кадр 1: блестящая бумага и лента. Кадр 2: улыбка при открытии. Что это?',
+                en: 'Frame 1: shiny paper and ribbon. Frame 2: a smile opening the box. What is it?',
+              },
+              answer: { hy: 'Ամանորյա նվեր', ru: 'Новогодний подарок', en: 'New Year gift' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Կապված ժապավենով փաթեթ եղևնու տակ։ Կադր 2. Անակնկալ բացահայտում։ Ի՞նչ է սա։',
+                ru: 'Кадр 1: перевязанная коробка под ёлкой. Кадр 2: радостный сюрприз. Что это?',
+                en: 'Frame 1: a ribbon-tied box under the tree. Frame 2: a joyful surprise. What is it?',
+              },
+              answer: { hy: 'Ամանորյա նվեր', ru: 'Новогодний подарок', en: 'New Year gift' },
+            },
+          ],
+          15: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Երեք սպիտակ ձնագունդ։ Կադր 2. Գազարե քիթ և ձմեռային շարֆ։ Ո՞վ է կերպարը։',
+                ru: 'Кадр 1: три снежных шара. Кадр 2: нос-морковка и шарф. Кто это?',
+                en: 'Frame 1: three snowballs. Frame 2: carrot nose and winter scarf. Who is it?',
+              },
+              answer: { hy: 'Ձյունեմարդը', ru: 'Снеговик', en: 'The Snowman' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Թարմ ձյուն բակում։ Կադր 2. Կլոր մարմին՝ ածուխե կոճակներով։ Ո՞վ է հայտնվել։',
+                ru: 'Кадр 1: свежий снег во дворе. Кадр 2: снежные шары и пуговицы. Кто появился?',
+                en: 'Frame 1: fresh yard snow. Frame 2: stacked snowballs with button eyes. Who appeared?',
+              },
+              answer: { hy: 'Ձյունեմարդը', ru: 'Снеговик', en: 'The Snowman' },
+            },
+          ],
+          20: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Երևանի Հանրապետության հրապարակի տոնական լույսերը։ Կադր 2. Կեսգիշերային լուսային պայծառ շողեր։ Ի՞նչ տեսարան է։',
+                ru: 'Кадр 1: огни площади Республики в Ереване. Кадр 2: яркие вспышки в полночном небе. Что это?',
+                en: 'Frame 1: holiday lights at Republic Square in Yerevan. Frame 2: bright bursts in the midnight sky. What scene is this?',
+              },
+              answer: { hy: 'Ամանորը Երևանում', ru: 'Новый год в Ереване', en: 'New Year in Yerevan' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Տոնածառ հրապարակում և ձմեռային զբոսանք։ Կադր 2. Շողացող շենքեր ու տոնական աշխուժություն։ Ի՞նչ է պատկերված։',
+                ru: 'Кадр 1: городская ёлка и зимняя прогулка. Кадр 2: сияющие фасады и праздничное оживление. Что показано?',
+                en: 'Frame 1: city square tree and winter stroll. Frame 2: glowing facades and lively crowds. What is shown?',
+              },
+              answer: { hy: 'Ամանորը Երևանում', ru: 'Новый год в Ереване', en: 'New Year in Yerevan' },
+            },
+          ],
+          25: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Չրեր, ընկույզ և գաթա։ Կադր 2. Կարմիր հատիկներով պտուղ և ընտանեկան ճաշ։ Ի՞նչ է պատկերված։',
+                ru: 'Кадр 1: сухофрукты, орехи и гата. Кадр 2: плод с рубиновыми зёрнами и семейный стол. Что это?',
+                en: 'Frame 1: dried fruit, nuts & gata. Frame 2: ruby-seeded fruit and family feast. What is shown?',
+              },
+              answer: { hy: 'Հայկական ամանորյա տոնական սեղան', ru: 'Армянский новогодний стол', en: 'Armenian New Year festive table' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Տոնական սպասք և ընտանեկան հյուրեր։ Կադր 2. Քաղցրավենիք, չրեր ու ջերմ մաղթանքներ։ Ի՞նչ տեսարան է։',
+                ru: 'Кадр 1: праздничная сервировка и гости. Кадр 2: сладости, сухофрукты и тосты. Какая это сцена?',
+                en: 'Frame 1: festive place settings and guests. Frame 2: sweets, dried fruit, and warm toasts. What scene is this?',
+              },
+              answer: { hy: 'Հայկական ամանորյա տոնական սեղան', ru: 'Армянский новогодний стол', en: 'Armenian New Year festive table' },
+            },
+          ],
+          30: [
+            {
+              prompt: {
+                hy: 'Կադր 1. Հետհաշվարկ՝ 3, 2, 1։ Կադր 2. Բաժակների զարկ և ջերմ մաղթանքներ։ Ո՞ր պահն է սա։',
+                ru: 'Кадр 1: обратный отсчёт 3, 2, 1. Кадр 2: звон бокалов и поздравления. Какой это момент?',
+                en: 'Frame 1: countdown 3, 2, 1. Frame 2: clinking glasses and cheers. Which moment is this?',
+              },
+              answer: { hy: 'Նոր տարվա առաջին վայրկյանները', ru: 'Первые секунды Нового года', en: 'First seconds of the New Year' },
+            },
+            {
+              prompt: {
+                hy: 'Կադր 1. Սլաքները մոտենում են կեսգիշերին։ Կադր 2. Ժպիտներ, գրկախառնություններ և լույսեր։ Ո՞ր պահն է սա։',
+                ru: 'Кадр 1: стрелки приближаются к полуночи. Кадр 2: улыбки, объятия и огни. Какой это момент?',
+                en: 'Frame 1: clock hands reach midnight. Frame 2: smiles, hugs, and sparkling lights. Which moment is this?',
+              },
+              answer: { hy: 'Նոր տարվա առաջին վայրկյանները', ru: 'Первые секунды Нового года', en: 'First seconds of the New Year' },
+            },
+          ],
+        },
+      },
+      {
+        id: 'karaoke',
+        name: { hy: 'ԱՄԱՆՈՐՅԱ ԿԱՐԱՈԿԵ', ru: 'НОВОГОДНЕЕ КАРАОКЕ', en: 'HOLIDAY KARAOKE' },
+        short: { hy: 'Ամանորյա կարաոկե', ru: 'Новогоднее караоке', en: 'Holiday Karaoke' },
+        trackTitle: { hy: 'Կարաոկեի Նախերգանք', ru: 'Вступление Караоке', en: 'Karaoke Intro Chime' },
+        notes: [
+          [659.25, 0.22], [659.25, 0.22], [659.25, 0.26], [783.99, 0.42],
+        ],
+        questionBank: {
+          5: [
+            {
+              prompt: {
+                hy: 'Երգե՛ք կամ ասեք ձմեռային հյուրին ուղղված կարճ ու ուրախ բարեմաղթանք։',
+                ru: 'Спойте или произнесите короткое весёлое приветствие зимнему гостю.',
+                en: 'Sing or deliver a short, cheerful greeting to the winter guest.',
+              },
+              answer: {
+                hy: '«Արի, արի, բարի եկար մեր տուն»',
+                ru: '«Добро пожаловать в наш праздничный дом!»',
+                en: '“Welcome to our festive home!”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Կատարե՛ք ձմեռային բարևի մեկ ուրախ տող՝ բարձր ու պարզ ձայնով։',
+                ru: 'Исполните одну весёлую строчку зимнего приветствия бодрым голосом.',
+                en: 'Sing one cheerful winter greeting line in a bright, clear voice.',
+              },
+              answer: {
+                hy: '«Բարի ձմեռ, բարի տոն ու ջերմ ժպիտներ»',
+                ru: '«Здравствуй, зима, светлый праздник и тепло!»',
+                en: '“Hello winter, bright celebration, and warm smiles!”',
+              },
+            },
+          ],
+          10: [
+            {
+              prompt: {
+                hy: 'Երգե՛ք ձմռան կամ ձյան փաթիլների մասին երգի մեկ ուրախ տող՝ ռիթմի ներքո։',
+                ru: 'Спойте одну весёлую строчку о зиме или снежинках в ритме мелодии.',
+                en: 'Sing one upbeat line about winter or snowflakes on the beat.',
+              },
+              answer: {
+                hy: '«Ճերմակ ձյունը ծածկեց բակը, եկավ տոնը մեր»',
+                ru: '«Белый снег укрыл весь двор, праздник к нам пришёл»',
+                en: '“White snow blankets every yard, holiday cheer is here”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Երգե՛ք ձյան փաթիլների թեթև պարի մասին մեկ ուրախ տող՝ երաժշտական ռիթմով։',
+                ru: 'Спойте одну лёгкую строчку о кружении снежинок в такт мелодии.',
+                en: 'Sing one light line about whirling snowflakes in time with the music.',
+              },
+              answer: {
+                hy: '«Պարում են փաթիլները ճերմակ, տոնն է մոտենում»',
+                ru: '«Кружатся снежинки, праздник всё ближе»',
+                en: '“Snowflakes swirl softly as the celebration draws near”',
+              },
+            },
+          ],
+          15: [
+            {
+              prompt: {
+                hy: 'Երգե՛ք ձեր ընտրած ամանորյա երգի ամենահայտնի կրկներգը՝ սեղանի շուրջ ծափերի ներքո։',
+                ru: 'Спойте припев любой новогодней песни под аплодисменты за столом.',
+                en: 'Sing the chorus of any holiday song while the table claps along.',
+              },
+              answer: {
+                hy: '«Շնորհավոր Ամանոր ու Սուրբ Ծնունդ»',
+                ru: '«С Новым годом и радостью в каждый дом!»',
+                en: '“Happy New Year and joy to every home!”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Կատարե՛ք տոնական ուրախ կրկներգ՝ ընկերների ծափերի ուղեկցությամբ։',
+                ru: 'Спойте весёлый праздничный припев под хлопки друзей.',
+                en: 'Sing a lively holiday chorus accompanied by friends clapping.',
+              },
+              answer: {
+                hy: '«Թող նոր տարին բերի լույս ու սեր բոլորին»',
+                ru: '«Пусть новый год принесёт свет и радость всем!»',
+                en: '“May the new year bring light and joy to everyone!”',
+              },
+            },
+          ],
+          20: [
+            {
+              prompt: {
+                hy: 'Կատարե՛ք ուրախ տոնական կանչ՝ երաժշտական տակտին համապատասխան։',
+                ru: 'Произнесите или спойте весёлый праздничный возглас в такт музыке.',
+                en: 'Sing a festive holiday cheer right in time with the beat.',
+              },
+              answer: {
+                hy: '«Հո-հո-հո, թող բերկրանք բերի նոր տարին»',
+                ru: '«Хо-хо-хо, пусть год принесёт удачу!»',
+                en: '“Ho-ho-ho, may the new year bring good fortune!”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Երգե՛ք զանգակների ղողանջի մասին մեկ ուրախ տող՝ ռիթմիկ շարժումով։',
+                ru: 'Спойте весёлую строчку о звоне колокольчиков в ритме музыки.',
+                en: 'Sing a cheerful line about ringing bells in time with the rhythm.',
+              },
+              answer: {
+                hy: '«Զանգակները հնչում են տոնական, նոր օր է բացվում»',
+                ru: '«Звенят праздничные колокольчики, новый день идёт»',
+                en: '“Festive bells ring out as a bright new day begins”',
+              },
+            },
+          ],
+          25: [
+            {
+              prompt: {
+                hy: 'Երգե՛ք հայկական կամ միջազգային տոնական երգի երկու տող՝ առանց դադարի։',
+                ru: 'Спойте две строчки любой праздничной песни без паузы.',
+                en: 'Sing two lines of any holiday song smoothly without stopping.',
+              },
+              answer: {
+                hy: '«Ղողանջում են զանգերը բարի, բացվում է դուռը նոր տարվա»',
+                ru: '«Звонко звучат колокола, открывая дверь новому году»',
+                en: '“Festive bells ring out as the new year opens its door”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Երգե՛ք տոնական երկու տող՝ ջերմ ու հանդիսավոր տրամադրությամբ։',
+                ru: 'Спойте две праздничные строчки с тёплым и торжественным настроем.',
+                en: 'Sing two festive lines with warm, celebratory energy.',
+              },
+              answer: {
+                hy: '«Լույսով լցվի յուրաքանչյուր տուն, բարի լուրեր թող գան»',
+                ru: '«Пусть каждый дом наполнится светом и добрыми вестями»',
+                en: '“May every home fill with light and bring good tidings”',
+              },
+            },
+          ],
+          30: [
+            {
+              prompt: {
+                hy: 'Գրանդ-կարաոկե. ամբողջ թիմով միասին կատարե՛ք ամանորյա կրկներգ։',
+                ru: 'Гранд-караоке: спойте всей командой новогодний припев.',
+                en: 'Grand Karaoke: sing a New Year chorus together as a full team!',
+              },
+              answer: {
+                hy: '«Շնորհավոր նոր տարի, խաղաղություն ու բարօրություն»',
+                ru: '«С Новым годом — мира, здоровья и тепла!»',
+                en: '“Happy New Year — peace, health, and warmth!”',
+              },
+            },
+            {
+              prompt: {
+                hy: 'Գրանդ-կարաոկե. միասնական ուրախ երգով շնորհավորե՛ք միմյանց նոր տարին։',
+                ru: 'Гранд-караоке: поздравьте друг друга с Новым годом общей весёлой песней.',
+                en: 'Grand Karaoke: greet each other for the New Year with a lively team song!',
+              },
+              answer: {
+                hy: '«Բարի նոր տարի, հաջողություն ու ջերմ հանդիպումներ»',
+                ru: '«С Новым годом — удачи и тёплых встреч!»',
+                en: '“Happy New Year — good fortune and warm gatherings!”',
+              },
+            },
+          ],
+        },
+      },
+    ];
+
+    function pickRandomIndex(length, excludeIdx = -1) {
+      if (length <= 1) return 0;
+      let nextIdx = Math.floor(Math.random() * length);
+      if (nextIdx === excludeIdx) {
+        nextIdx = (nextIdx + 1) % length;
+      }
+      return nextIdx;
+    }
+
+    function rotateQuestionsForRound({ resetUsed = false } = {}) {
+      CATEGORIES.forEach((cat, catIdx) => {
+        if (!cat.activeVariantIdx) cat.activeVariantIdx = {};
+        POINT_TIERS.forEach((pts) => {
+          const pool = cat.questionBank[pts] || [];
+          const prevIdx = typeof cat.activeVariantIdx[pts] === 'number' ? cat.activeVariantIdx[pts] : -1;
+          cat.activeVariantIdx[pts] = pickRandomIndex(pool.length, prevIdx);
+          if (!cat.questions) cat.questions = {};
+          cat.questions[pts] = pool[cat.activeVariantIdx[pts]];
+          if (resetUsed) {
+            appState.usedTiles.delete(`${catIdx}-${pts}`);
+          }
+        });
+      });
+    }
+
+    function getQuestionFor(catIdx, pts) {
+      const cat = CATEGORIES[catIdx];
+      if (!cat) return null;
+      const pool = cat.questionBank[pts] || [];
+      if (!pool.length) return null;
+      if (!cat.activeVariantIdx || typeof cat.activeVariantIdx[pts] !== 'number') {
+        if (!cat.activeVariantIdx) cat.activeVariantIdx = {};
+        cat.activeVariantIdx[pts] = Math.floor(Math.random() * pool.length);
+      }
+      return pool[cat.activeVariantIdx[pts]] || pool[0];
+    }
+
+    const appState = {
+      lang: 'hy',
+      screen: 'start',
+      voiceEnabled: true,
+      isSpeaking: false,
+      isChimePlaying: false,
+      usedTiles: new Set(),
+      currentCatIdx: null,
+      currentPoints: null,
+      currentIsBonus: false,
+      answerVisible: false,
+      timerPreset: 30,
+      timerRemaining: 30,
+      timerRunning: false,
+      teams: [
+        { id: 1, name: 'Թիմ 1', score: 0 },
+        { id: 2, name: 'Թիմ 2', score: 0 },
+      ],
+    };
+
+    let audioCtx = null;
+    let chimeTimers = [];
+    let speakTimer = null;
+    let bannerTimer = null;
+    let countdownInterval = null;
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function ensureAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+      } catch (err) {
+        // Ignore AudioContext restrictions
+      }
+      return audioCtx;
+    }
+
+    function clearChimeTimers() {
+      chimeTimers.forEach((id) => clearTimeout(id));
+      chimeTimers = [];
+    }
+
+    function stopChime(silent = false) {
+      clearChimeTimers();
+      appState.isChimePlaying = false;
+      updateChimeButtonUI();
+      if (!silent) {
+        setAudioStatus(TRANSLATIONS[appState.lang].chimeStoppedStatus);
+      }
+    }
+
+    function updateChimeButtonUI() {
+      const t = TRANSLATIONS[appState.lang];
+      const btn = byId('play-music-btn');
+      const label = byId('play-music-label');
+      const eq = byId('music-eq');
+      if (!btn || !label || !eq) return;
+
+      if (appState.isChimePlaying) {
+        btn.classList.add('border-emerald-300', 'bg-emerald-950/90');
+        label.textContent = t.stopChime;
+        eq.classList.remove('hidden');
+        eq.classList.add('inline-flex');
+      } else {
+        btn.classList.remove('border-emerald-300', 'bg-emerald-950/90');
+        label.textContent = t.playChime;
+        eq.classList.add('hidden');
+        eq.classList.remove('inline-flex');
+      }
+    }
+
+    function setAudioStatus(msg) {
+      const el = byId('audio-status-line');
+      if (el) el.textContent = msg || '';
+    }
+
+    function playToneAt(freq, durationSec, offsetSec, peakGain = 0.14) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      try {
+        const startAt = ctx.currentTime + offsetSec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startAt);
+
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(peakGain, startAt + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSec);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(startAt);
+        osc.stop(startAt + durationSec + 0.03);
+      } catch (err) {
+        // Ignore playback errors
+      }
+    }
+
+    function playSelectChime() {
+      ensureAudioContext();
+      playToneAt(523.25, 0.16, 0, 0.12);
+      playToneAt(659.25, 0.16, 0.1, 0.12);
+      playToneAt(783.99, 0.26, 0.2, 0.13);
+    }
+
+    function playBuzzerTone() {
+      ensureAudioContext();
+      playToneAt(220.0, 0.22, 0, 0.14);
+      playToneAt(185.0, 0.34, 0.18, 0.14);
+    }
+
+    function stopTimerInterval() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      appState.timerRunning = false;
+      updateTimerUI();
+    }
+
+    function setTimerSeconds(sec, autoStart = false) {
+      stopTimerInterval();
+      appState.timerPreset = sec;
+      appState.timerRemaining = sec;
+      updateTimerUI();
+      if (autoStart) {
+        startTimerInterval();
+      }
+    }
+
+    function startTimerInterval() {
+      if (appState.timerRunning) return;
+      if (appState.timerRemaining <= 0) {
+        appState.timerRemaining = appState.timerPreset;
+      }
+      appState.timerRunning = true;
+      updateTimerUI();
+
+      countdownInterval = setInterval(() => {
+        if (appState.screen !== 'clue') {
+          stopTimerInterval();
+          return;
+        }
+        appState.timerRemaining -= 1;
+        updateTimerUI();
+        if (appState.timerRemaining <= 0) {
+          appState.timerRemaining = 0;
+          stopTimerInterval();
+          playBuzzerTone();
+          setAudioStatus(TRANSLATIONS[appState.lang].timeUpStatus);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const display = byId('timer-seconds-display');
+      const bar = byId('timer-progress-bar');
+      const toggleBtn = byId('timer-toggle-btn');
+      if (display) display.textContent = `${appState.timerRemaining}s`;
+      if (bar) {
+        const pct = Math.max(0, Math.min(100, (appState.timerRemaining / Math.max(1, appState.timerPreset)) * 100));
+        bar.style.width = `${pct}%`;
+      }
+      if (toggleBtn) toggleBtn.textContent = appState.timerRunning ? '⏸' : '▶';
+
+      document.querySelectorAll('.timer-preset').forEach((btn) => {
+        const val = Number(btn.dataset.seconds);
+        const active = val === appState.timerPreset;
+        btn.className = active
+          ? 'timer-preset px-2 py-0.5 rounded-lg bg-gold-400 text-pine-950 text-[11px] font-black cursor-pointer'
+          : 'timer-preset px-2 py-0.5 rounded-lg bg-pine-800 hover:bg-pine-700 text-cream-200 text-[11px] font-bold cursor-pointer';
+      });
+    }
+
+    function toggleCategoryChime(catIdx) {
+      ensureAudioContext();
+      const t = TRANSLATIONS[appState.lang];
+
+      if (appState.isChimePlaying) {
+        stopChime(false);
+        return;
+      }
+
+      const cat = CATEGORIES[catIdx] || CATEGORIES[0];
+      const baseNotes = cat.notes || [[523.25, 0.24], [659.25, 0.24], [783.99, 0.36]];
+      const tierShift = appState.currentPoints ? (appState.currentPoints - 5) * 4 : 0;
+      let offset = 0;
+
+      appState.isChimePlaying = true;
+      updateChimeButtonUI();
+      setAudioStatus(t.chimePlayingStatus(cat.trackTitle[appState.lang]));
+
+      baseNotes.forEach(([freq, dur]) => {
+        playToneAt(freq + tierShift, dur, offset, 0.15);
+        offset += dur * 0.92;
+      });
+
+      const timer = setTimeout(() => {
+        appState.isChimePlaying = false;
+        updateChimeButtonUI();
+      }, Math.ceil(offset * 1000) + 120);
+
+      chimeTimers.push(timer);
+    }
+
+    function clearSpeakTimer() {
+      if (speakTimer) {
+        clearTimeout(speakTimer);
+        speakTimer = null;
+      }
+    }
+
+    function stopSpeech() {
+      clearSpeakTimer();
+      appState.isSpeaking = false;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (err) {
+        // Ignore speech cancellation errors
+      }
+      updateVoiceUI();
+    }
+
+    function updateVoiceUI() {
+      const t = TRANSLATIONS[appState.lang];
+      const icon = byId('voice-icon');
+      const toggleBtn = byId('voice-toggle-btn');
+      const speakLabel = byId('speak-clue-label');
+
+      if (icon) icon.textContent = appState.voiceEnabled ? '🗣️' : '🔇';
+      if (toggleBtn) toggleBtn.classList.toggle('opacity-60', !appState.voiceEnabled);
+      if (speakLabel) speakLabel.textContent = appState.isSpeaking ? t.speakingQuestion : t.speakQuestion;
+    }
+
+    function pickVoiceForLocale(locale) {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+
+        const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === locale.toLowerCase());
+        if (exact) return exact;
+
+        const prefix = locale.split('-')[0].toLowerCase();
+        return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function speakText(text, { force = false, delayMs = 0 } = {}) {
+      const t = TRANSLATIONS[appState.lang];
+      const armenianLocale = 'hy-AM';
+      if (!text || !text.trim()) return;
+      if (!force && !appState.voiceEnabled) return;
+
+      const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      if (!hasSpeech) {
+        if (force) setAudioStatus(t.voiceUnavailableStatus);
+        return;
+      }
+
+      clearSpeakTimer();
+
+      const runUtterance = () => {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text.trim());
+          utterance.lang = armenianLocale;
+          utterance.rate = 0.96;
+
+          const voice = pickVoiceForLocale(armenianLocale);
+          if (voice) utterance.voice = voice;
+
+          utterance.onstart = () => {
+            appState.isSpeaking = true;
+            updateVoiceUI();
+          };
+          utterance.onend = () => {
+            appState.isSpeaking = false;
+            updateVoiceUI();
+          };
+          utterance.onerror = () => {
+            appState.isSpeaking = false;
+            updateVoiceUI();
+          };
+
+          appState.isSpeaking = true;
+          updateVoiceUI();
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          appState.isSpeaking = false;
+          updateVoiceUI();
+          if (force) setAudioStatus(t.voiceUnavailableStatus);
+        }
+      };
+
+      if (delayMs > 0) {
+        speakTimer = setTimeout(() => {
+          if (appState.screen === 'clue' && (force || appState.voiceEnabled)) {
+            runUtterance();
+          }
+        }, delayMs);
+      } else {
+        runUtterance();
+      }
+    }
+
+    function hideStatusBanner() {
+      const banner = byId('status-banner');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    }
+
+    function showStatusBanner(msg, actionSpec = null) {
+      const banner = byId('status-banner');
+      const textEl = byId('status-banner-text');
+      if (!banner || !textEl) return;
+
+      textEl.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      textEl.appendChild(span);
+
+      if (actionSpec && Array.isArray(actionSpec.buttons)) {
+        const wrap = document.createElement('span');
+        wrap.className = 'inline-flex flex-wrap items-center gap-1.5';
+        actionSpec.buttons.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.label;
+          btn.className =
+            'px-2.5 py-0.5 rounded-lg bg-pine-950 text-gold-300 hover:bg-pine-900 font-black text-xs cursor-pointer';
+          btn.addEventListener('click', () => {
+            hideStatusBanner();
+            b.onClick();
+          });
+          wrap.appendChild(btn);
+        });
+        textEl.appendChild(wrap);
+      }
+
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        hideStatusBanner();
+      }, 5000);
+    }
+
+    function showScreen(screenName) {
+      stopSpeech();
+      stopChime(true);
+      stopTimerInterval();
+      setAudioStatus('');
+      appState.screen = screenName;
+
+      const startEl = byId('start-screen');
+      const boardEl = byId('board-screen');
+      const clueEl = byId('clue-screen');
+      if (startEl) startEl.classList.toggle('hidden', screenName !== 'start');
+      if (boardEl) boardEl.classList.toggle('hidden', screenName !== 'board');
+      if (clueEl) clueEl.classList.toggle('hidden', screenName !== 'clue');
+    }
+
+    function renderChrome() {
+      const t = TRANSLATIONS[appState.lang];
+      document.documentElement.lang = appState.lang;
+
+      if (byId('region-badge')) byId('region-badge').textContent = t.regionBadge;
+      if (byId('voice-toggle-label')) byId('voice-toggle-label').textContent = t.voiceToggle;
+      if (byId('add-team-btn')) byId('add-team-btn').textContent = t.addTeam;
+      if (byId('standings-btn')) byId('standings-btn').textContent = t.standingsBtn;
+      if (byId('shuffle-questions-btn')) byId('shuffle-questions-btn').textContent = t.shuffleBtn;
+      if (byId('reset-board-btn')) byId('reset-board-btn').textContent = t.resetBoard;
+      if (byId('hero-main-title')) byId('hero-main-title').textContent = t.heroMain;
+      if (byId('hero-sub-title')) byId('hero-sub-title').textContent = t.heroSub;
+      if (byId('start-btn')) byId('start-btn').textContent = t.startBtn;
+      if (byId('board-heading')) byId('board-heading').textContent = t.boardHeading;
+      if (byId('board-helper-text')) byId('board-helper-text').textContent = t.boardHelper;
+      if (byId('timer-label')) byId('timer-label').textContent = t.timerLabel;
+      if (byId('bonus-badge')) byId('bonus-badge').textContent = t.bonusBadge;
+      if (byId('clue-answer-caption')) byId('clue-answer-caption').textContent = t.answerCaption;
+      if (byId('return-categories-btn')) byId('return-categories-btn').textContent = t.returnCategories;
+      if (byId('clue-answer-btn')) {
+        byId('clue-answer-btn').textContent = appState.answerVisible ? t.hideAnswerBtn : t.answerBtn;
+      }
+      if (byId('standings-kicker')) byId('standings-kicker').textContent = t.standingsKicker;
+      if (byId('standings-modal-title')) byId('standings-modal-title').textContent = t.standingsTitle;
+      if (byId('standings-close-btn')) byId('standings-close-btn').textContent = t.standingsClose;
+      if (byId('standings-reset-btn')) byId('standings-reset-btn').textContent = t.standingsNewRound;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const isActive = btn.dataset.lang === appState.lang;
+        btn.className = isActive
+          ? 'lang-btn px-3 py-1 rounded-full text-xs font-black bg-gold-400 text-pine-950 transition cursor-pointer'
+          : 'lang-btn px-3 py-1 rounded-full text-xs font-black text-cream-200/80 hover:text-gold-300 transition cursor-pointer';
+      });
+
+      updateChimeButtonUI();
+      updateVoiceUI();
+      updateTimerUI();
+    }
+
+    function renderBoard() {
+      const grid = byId('board-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach((cat, catIdx) => {
+        const catCell = document.createElement('div');
+        catCell.className =
+          'cream-surface rounded-lg px-2.5 sm:px-3.5 py-2.5 font-black text-[11px] sm:text-sm tracking-wide uppercase flex items-center min-h-[44px]';
+        catCell.textContent = cat.name[appState.lang];
+        grid.appendChild(catCell);
+
+        POINT_TIERS.forEach((pts) => {
+          const tileKey = `${catIdx}-${pts}`;
+          const isUsed = appState.usedTiles.has(tileKey);
+          const isBonus = BONUS_TILE_KEYS.has(tileKey);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.catIdx = String(catIdx);
+          btn.dataset.points = String(pts);
+          btn.innerHTML = isBonus && !isUsed
+            ? `<span>${pts}</span><span class="ml-1 text-[10px]" title="x2 Bonus">✨</span>`
+            : `${pts}`;
+          btn.className = `point-tile rounded-lg font-display font-extrabold text-sm sm:text-lg min-h-[44px] flex items-center justify-center cursor-pointer ${
+            isUsed ? 'is-used' : ''
+          }`;
+          btn.setAttribute('aria-label', `${cat.short[appState.lang]} ${pts}`);
+
+          grid.appendChild(btn);
+        });
+      });
+    }
+
+    function handlePointTileClick(catIdx, pts) {
+      ensureAudioContext();
+      const tileKey = `${catIdx}-${pts}`;
+      const cat = CATEGORIES[catIdx];
+      const t = TRANSLATIONS[appState.lang];
+      if (!cat) return;
+
+      if (appState.usedTiles.has(tileKey)) {
+        showStatusBanner(t.reopenOrTogglePrompt(cat.short[appState.lang], pts), {
+          buttons: [
+            {
+              label: t.reopenTileAction,
+              onClick: () => openClue(catIdx, pts),
+            },
+            {
+              label: t.restoreTileAction,
+              onClick: () => {
+                appState.usedTiles.delete(tileKey);
+                renderBoard();
+              },
+            },
+          ],
+        });
+        return;
+      }
+
+      appState.usedTiles.add(tileKey);
+      renderBoard();
+      openClue(catIdx, pts);
+    }
+
+    function getSpokenPromptText(catIdx, pts) {
+      const cat = CATEGORIES[catIdx];
+      const q = getQuestionFor(catIdx, pts);
+      if (!cat || !q) return '';
+      return `${cat.short.hy} ${pts}. ${q.prompt.hy}`;
+    }
+
+    function openClue(catIdx, pts) {
+      appState.currentCatIdx = catIdx;
+      appState.currentPoints = pts;
+      appState.currentIsBonus = BONUS_TILE_KEYS.has(`${catIdx}-${pts}`);
+      appState.answerVisible = false;
+
+      const ansBox = byId('clue-answer-box');
+      if (ansBox) ansBox.classList.add('hidden');
+
+      showScreen('clue');
+      playSelectChime();
+      setTimerSeconds(appState.timerPreset, true);
+      renderClue();
+
+      // Speak only the clue prompt on open; never reveal or speak the answer until revealed
+      speakText(getSpokenPromptText(catIdx, pts), { force: false, delayMs: 360 });
+    }
+
+    function renderClue() {
+      if (appState.currentCatIdx === null || appState.currentPoints === null) return;
+      const t = TRANSLATIONS[appState.lang];
+      const cat = CATEGORIES[appState.currentCatIdx];
+      const q = getQuestionFor(appState.currentCatIdx, appState.currentPoints);
+      if (!cat || !q) return;
+
+      if (byId('clue-title')) {
+        byId('clue-title').textContent = `${cat.short[appState.lang]} – ${appState.currentPoints}`;
+      }
+      if (byId('clue-category-subtitle')) {
+        byId('clue-category-subtitle').textContent = cat.name[appState.lang];
+      }
+      if (byId('clue-prompt-text')) {
+        byId('clue-prompt-text').textContent = q.prompt[appState.lang];
+      }
+      if (byId('bonus-badge')) {
+        byId('bonus-badge').classList.toggle('hidden', !appState.currentIsBonus);
+      }
+
+      const rebusEl = byId('clue-rebus-badge');
+      const cards = Array.isArray(q.rebusCards)
+        ? q.rebusCards
+        : (q.rebusCards && q.rebusCards[appState.lang]);
+
+      if (rebusEl) {
+        if (Array.isArray(cards) && cards.length > 0) {
+          rebusEl.innerHTML = '';
+          cards.forEach((cardData) => {
+            const card = document.createElement('div');
+            card.className = 'rebus-sticker-card';
+            card.setAttribute('aria-label', cardData.emoji);
+
+            const emojiSpan = document.createElement('span');
+            emojiSpan.className = 'rebus-sticker-emoji';
+            emojiSpan.textContent = cardData.emoji;
+
+            card.appendChild(emojiSpan);
+            rebusEl.appendChild(card);
+
+            if (cardData.connector) {
+              const conn = document.createElement('span');
+              conn.className = 'rebus-connector';
+              conn.textContent = cardData.connector;
+              rebusEl.appendChild(conn);
+            }
+          });
+          rebusEl.classList.remove('hidden');
+        } else {
+          rebusEl.innerHTML = '';
+          rebusEl.classList.add('hidden');
+        }
+      }
+
+      if (byId('clue-answer-value')) {
+        byId('clue-answer-value').textContent = q.answer[appState.lang];
+      }
+      const ansBox = byId('clue-answer-box');
+      if (ansBox) ansBox.classList.toggle('hidden', !appState.answerVisible);
+      if (byId('clue-answer-btn')) {
+        byId('clue-answer-btn').textContent = appState.answerVisible ? t.hideAnswerBtn : t.answerBtn;
+      }
+
+      renderAwardButtons();
+    }
+
+    function renderAwardButtons() {
+      const awardContainer = byId('clue-award-buttons');
+      const penaltyContainer = byId('clue-penalty-buttons');
+      if (!awardContainer || !penaltyContainer) return;
+      awardContainer.innerHTML = '';
+      penaltyContainer.innerHTML = '';
+      if (appState.currentPoints === null) return;
+
+      const effectivePts = appState.currentIsBonus ? appState.currentPoints * 2 : appState.currentPoints;
+      const penaltyPts = Math.max(5, Math.round(appState.currentPoints / 2));
+
+      appState.teams.forEach((team, idx) => {
+        const awardBtn = document.createElement('button');
+        awardBtn.type = 'button';
+        awardBtn.dataset.teamIdx = String(idx);
+        awardBtn.dataset.pts = String(effectivePts);
+        awardBtn.className =
+          'clue-award-btn px-3 py-1.5 rounded-xl bg-emerald-800/85 hover:bg-emerald-700 border border-emerald-300/35 text-cream-200 font-extrabold text-xs transition cursor-pointer';
+        awardBtn.textContent = `+${effectivePts} ${team.name}`;
+        awardContainer.appendChild(awardBtn);
+
+        const penBtn = document.createElement('button');
+        penBtn.type = 'button';
+        penBtn.dataset.teamIdx = String(idx);
+        penBtn.dataset.penalty = String(penaltyPts);
+        penBtn.className =
+          'clue-penalty-btn px-2.5 py-1.5 rounded-xl bg-crimson-800/75 hover:bg-crimson-700 border border-crimson-300/30 text-cream-200 font-extrabold text-xs transition cursor-pointer';
+        penBtn.textContent = `-${penaltyPts} ${team.name}`;
+        penaltyContainer.appendChild(penBtn);
+      });
+    }
+
+    function handleAwardPoints(teamIdx, pts, isBonus = false) {
+      const team = appState.teams[teamIdx];
+      if (!team) return;
+      ensureAudioContext();
+      playSelectChime();
+      team.score += pts;
+      renderScoreboard();
+      showStatusBanner(TRANSLATIONS[appState.lang].awardedToast(team.name, pts, isBonus));
+    }
+
+    function handlePenaltyPoints(teamIdx, pts) {
+      const team = appState.teams[teamIdx];
+      if (!team) return;
+      playBuzzerTone();
+      team.score -= pts;
+      renderScoreboard();
+      showStatusBanner(TRANSLATIONS[appState.lang].penaltyToast(team.name, pts));
+    }
+
+    function renderStandingsModal() {
+      const t = TRANSLATIONS[appState.lang];
+      const sorted = [...appState.teams].sort((a, b) => b.score - a.score);
+      const topScore = sorted.length ? sorted[0].score : 0;
+      const winners = sorted.filter((item) => item.score === topScore);
+
+      const banner = byId('standings-winner-banner');
+      if (banner) {
+        banner.textContent =
+          winners.length > 1
+            ? t.tieText(winners.map((w) => w.name).join(', '), topScore)
+            : t.winnerText(sorted[0]?.name || '', topScore);
+      }
+
+      const listEl = byId('standings-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      sorted.forEach((team, idx) => {
+        const row = document.createElement('div');
+        row.className =
+          'flex items-center justify-between rounded-2xl bg-pine-950/80 border border-gold-400/25 px-4 py-2.5';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 font-extrabold text-sm text-cream-200';
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        left.textContent = `${medal} ${team.name}`;
+
+        const right = document.createElement('div');
+        right.className = 'font-display font-black text-base text-gold-300';
+        right.textContent = `${team.score}`;
+
+        row.append(left, right);
+        listEl.appendChild(row);
+      });
+    }
+
+    function openStandingsModal() {
+      playSelectChime();
+      renderStandingsModal();
+      const modal = byId('standings-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeStandingsModal() {
+      const modal = byId('standings-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderScoreboard() {
+      const strip = byId('scoreboard-strip');
+      if (!strip) return;
+      strip.innerHTML = '';
+
+      appState.teams.forEach((team, idx) => {
+        const card = document.createElement('div');
+        card.className =
+          'rounded-2xl bg-pine-900/90 border border-gold-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = team.name;
+        nameInput.dataset.teamIdx = String(idx);
+        nameInput.setAttribute('aria-label', 'Team name');
+        nameInput.className =
+          'team-name-input bg-transparent text-cream-200 font-extrabold text-xs sm:text-sm w-28 sm:w-32 focus:outline-none focus:text-gold-300 border-b border-transparent focus:border-gold-400/50 truncate';
+
+        const controls = document.createElement('div');
+        controls.className = 'flex items-center gap-1.5';
+
+        const minusBtn = document.createElement('button');
+        minusBtn.type = 'button';
+        minusBtn.textContent = '-5';
+        minusBtn.dataset.teamIdx = String(idx);
+        minusBtn.className =
+          'score-minus-btn w-7 h-7 rounded-lg bg-crimson-800/85 hover:bg-crimson-700 text-cream-200 font-black text-xs flex items-center justify-center transition cursor-pointer';
+
+        const scoreVal = document.createElement('span');
+        scoreVal.textContent = team.score;
+        scoreVal.className =
+          'min-w-[2.4rem] text-center px-2 py-0.5 rounded-lg bg-pine-950 border border-gold-400/35 text-gold-300 font-display font-black text-sm';
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.textContent = '+5';
+        plusBtn.dataset.teamIdx = String(idx);
+        plusBtn.className =
+          'score-plus-btn w-7 h-7 rounded-lg bg-emerald-800/85 hover:bg-emerald-700 text-cream-200 font-black text-xs flex items-center justify-center transition cursor-pointer';
+
+        controls.append(minusBtn, scoreVal, plusBtn);
+        card.append(nameInput, controls);
+        strip.appendChild(card);
+      });
+    }
+
+    function initSnowflakes() {
+      const backdrop = byId('decor-backdrop');
+      if (!backdrop) return;
+
+      for (let i = 0; i < 18; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'flake-item text-cream-200/75';
+        flake.textContent = i % 2 === 0 ? '❄' : '•';
+        flake.style.left = `${(i * 5.6) % 100}%`;
+        flake.style.fontSize = `${10 + (i % 4) * 4}px`;
+        flake.style.opacity = `${0.32 + (i % 5) * 0.12}`;
+        flake.style.animationDuration = `${8 + (i % 6) * 2}s`;
+        flake.style.animationDelay = `${(i % 7) * -1.5}s`;
+        backdrop.appendChild(flake);
+      }
+    }
+
+    function resetBoardState() {
+      stopSpeech();
+      stopChime(true);
+      appState.usedTiles.clear();
+      appState.currentCatIdx = null;
+      appState.currentPoints = null;
+      appState.answerVisible = false;
+      appState.teams.forEach((team) => {
+        team.score = 0;
+      });
+      showScreen('board');
+      renderBoard();
+      renderScoreboard();
+      showStatusBanner(TRANSLATIONS[appState.lang].boardResetToast);
+    }
+
+    function safeBind(id, eventName, handler) {
+      const el = byId(id);
+      if (el) el.addEventListener(eventName, handler);
+    }
+
+    function bindAllEvents() {
+      safeBind('home-brand-btn', 'click', () => showScreen('start'));
+      safeBind('start-btn', 'click', () => {
+        ensureAudioContext();
+        playSelectChime();
+        rotateQuestionsForRound({ resetUsed: false });
+        renderBoard();
+        showScreen('board');
+      });
+      safeBind('return-categories-btn', 'click', () => showScreen('board'));
+      safeBind('status-banner-close', 'click', hideStatusBanner);
+
+      const appRoot = byId('app-root');
+      if (appRoot) {
+        appRoot.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target) return;
+
+          const langBtn = target.closest('.lang-btn');
+          if (langBtn && langBtn.dataset.lang) {
+            const code = langBtn.dataset.lang;
+            if (!TRANSLATIONS[code]) return;
+            stopSpeech();
+            appState.lang = code;
+            renderChrome();
+            renderBoard();
+            renderScoreboard();
+            if (appState.screen === 'clue') {
+              renderClue();
+            }
+            return;
+          }
+
+          const tileBtn = target.closest('.point-tile');
+          if (tileBtn) {
+            const catIdx = Number(tileBtn.dataset.catIdx);
+            const pts = Number(tileBtn.dataset.points);
+            if (!Number.isNaN(catIdx) && !Number.isNaN(pts)) {
+              handlePointTileClick(catIdx, pts);
+            }
+            return;
+          }
+
+          const presetBtn = target.closest('.timer-preset');
+          if (presetBtn && presetBtn.dataset.seconds) {
+            const sec = Number(presetBtn.dataset.seconds);
+            if (sec > 0) setTimerSeconds(sec, true);
+            return;
+          }
+
+          const awardBtn = target.closest('.clue-award-btn');
+          if (awardBtn) {
+            const teamIdx = Number(awardBtn.dataset.teamIdx);
+            const pts = Number(awardBtn.dataset.pts);
+            if (!Number.isNaN(teamIdx) && !Number.isNaN(pts)) {
+              handleAwardPoints(teamIdx, pts, appState.currentIsBonus);
+            }
+            return;
+          }
+
+          const penaltyBtn = target.closest('.clue-penalty-btn');
+          if (penaltyBtn) {
+            const teamIdx = Number(penaltyBtn.dataset.teamIdx);
+            const pen = Number(penaltyBtn.dataset.penalty);
+            if (!Number.isNaN(teamIdx) && !Number.isNaN(pen)) {
+              handlePenaltyPoints(teamIdx, pen);
+            }
+            return;
+          }
+
+          const minusBtn = target.closest('.score-minus-btn');
+          if (minusBtn) {
+            const teamIdx = Number(minusBtn.dataset.teamIdx);
+            if (appState.teams[teamIdx]) {
+              appState.teams[teamIdx].score -= 5;
+              renderScoreboard();
+            }
+            return;
+          }
+
+          const plusBtn = target.closest('.score-plus-btn');
+          if (plusBtn) {
+            const teamIdx = Number(plusBtn.dataset.teamIdx);
+            if (appState.teams[teamIdx]) {
+              ensureAudioContext();
+              playSelectChime();
+              appState.teams[teamIdx].score += 5;
+              renderScoreboard();
+            }
+          }
+        });
+
+        appRoot.addEventListener('change', (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target) return;
+          const nameInput = target.closest('.team-name-input');
+          if (nameInput) {
+            const teamIdx = Number(nameInput.dataset.teamIdx);
+            const team = appState.teams[teamIdx];
+            if (!team) return;
+            const cleaned = nameInput.value.trim();
+            if (cleaned) {
+              team.name = cleaned;
+            } else {
+              nameInput.value = team.name;
+            }
+            renderAwardButtons();
+          }
+        });
+      }
+
+      safeBind('voice-toggle-btn', 'click', () => {
+        appState.voiceEnabled = !appState.voiceEnabled;
+        if (!appState.voiceEnabled) {
+          stopSpeech();
+        }
+        updateVoiceUI();
+      });
+
+      safeBind('play-music-btn', 'click', () => {
+        const idx = appState.currentCatIdx !== null ? appState.currentCatIdx : 0;
+        toggleCategoryChime(idx);
+      });
+
+      safeBind('speak-clue-btn', 'click', () => {
+        if (appState.currentCatIdx === null || appState.currentPoints === null) return;
+        if (appState.isSpeaking) {
+          stopSpeech();
+          return;
+        }
+        speakText(getSpokenPromptText(appState.currentCatIdx, appState.currentPoints), { force: true, delayMs: 0 });
+      });
+
+      safeBind('clue-answer-btn', 'click', () => {
+        appState.answerVisible = !appState.answerVisible;
+        playSelectChime();
+        renderClue();
+
+        if (
+          appState.answerVisible &&
+          appState.voiceEnabled &&
+          appState.currentCatIdx !== null &&
+          appState.currentPoints !== null
+        ) {
+          const q = getQuestionFor(appState.currentCatIdx, appState.currentPoints);
+          if (q) {
+            speakText(`${TRANSLATIONS.hy.answerCaption}: ${q.answer.hy}`, { force: true, delayMs: 120 });
+          }
+        } else if (!appState.answerVisible) {
+          stopSpeech();
+        }
+      });
+
+      safeBind('timer-toggle-btn', 'click', () => {
+        if (appState.timerRunning) {
+          stopTimerInterval();
+        } else {
+          startTimerInterval();
+        }
+      });
+
+      safeBind('timer-buzzer-btn', 'click', () => {
+        playBuzzerTone();
+        setAudioStatus(TRANSLATIONS[appState.lang].buzzerStatus);
+      });
+
+      safeBind('add-team-btn', 'click', () => {
+        const t = TRANSLATIONS[appState.lang];
+        if (appState.teams.length >= 6) {
+          showStatusBanner(t.maxTeamsToast);
+          return;
+        }
+        const nextNum = appState.teams.length + 1;
+        appState.teams.push({
+          id: Date.now() + nextNum,
+          name: `${t.teamPrefix} ${nextNum}`,
+          score: 0,
+        });
+        renderScoreboard();
+        renderAwardButtons();
+      });
+
+      safeBind('reset-board-btn', 'click', resetBoardState);
+      safeBind('shuffle-questions-btn', 'click', () => {
+        ensureAudioContext();
+        playSelectChime();
+        rotateQuestionsForRound({ resetUsed: true });
+        renderBoard();
+        if (appState.screen === 'clue' && appState.currentCatIdx !== null && appState.currentPoints !== null) {
+          appState.answerVisible = false;
+          renderClue();
+          speakText(getSpokenPromptText(appState.currentCatIdx, appState.currentPoints), { force: false, delayMs: 250 });
+        }
+        showStatusBanner(TRANSLATIONS[appState.lang].questionsShuffledToast);
+      });
+      safeBind('standings-btn', 'click', openStandingsModal);
+      safeBind('standings-close-x', 'click', closeStandingsModal);
+      safeBind('standings-close-btn', 'click', closeStandingsModal);
+      safeBind('standings-reset-btn', 'click', () => {
+        closeStandingsModal();
+        resetBoardState();
+      });
+    }
+
+    function bootApp() {
+      initSnowflakes();
+      bindAllEvents();
+      appState.lang = 'hy';
+      rotateQuestionsForRound({ resetUsed: false });
+      renderChrome();
+      renderBoard();
+      renderScoreboard();
+      showScreen('start');
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
